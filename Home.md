@@ -63,7 +63,7 @@ The release packages already include the two native libraries ASE uses: `SDL2` (
 1. Start ASE. On first run a default configuration file is created.
 2. Open **Emulation ▸ Configuration**, pick your **Atari model**, **memory** size and select your **TOS image** file, then close the dialog. The emulator resets and boots into the GEM desktop.
 3. Insert a disk with **File ▸ Open disk image** (or just **drag & drop** an `.st`, `.msa`, `.stx` or `.zip` file onto the window). When asked *"Reboot?"*, answer **Yes** so TOS boots from the new disk.
-4. Click inside the emulator screen and press **F12** to capture the keyboard and mouse. Press **F12** again to release them and get the menu back.
+4. Click inside the emulator screen and press **F12** (or click the **middle mouse button**) to capture the keyboard and mouse. Press it again to release them and get the menu back.
 
 That's it — you are on an Atari ST.
 
@@ -114,6 +114,7 @@ After inserting, ASE offers to **reboot**: answer *Yes* if you want to boot from
 | Key | Action |
 |-----|--------|
 | **F12** | Capture / release the keyboard and mouse. While captured, the menu is hidden, the host cursor disappears and every key goes to the Atari |
+| **Middle mouse button** | Same as F12: click on the emulator screen to capture / release the keyboard and mouse |
 | **F11** | Save a machine [snapshot](#8-snapshots-save-states) to the snapshots directory |
 | **Shift+F11** | Save a PNG [screenshot](#9-screenshots) to the screenshots directory |
 | **F10** | Step one instruction (inside the debugger) |
@@ -132,7 +133,7 @@ Keys map to their Atari ST equivalents (letters follow the physical position, so
 
 ### Mouse
 
-Move the host mouse while input is captured (**F12**). Left/right buttons map to the ST mouse buttons. Adjust **mouse sensitivity** in the Configuration dialog (or `--mouse-sensitivity=N`).
+Move the host mouse while input is captured (**F12** or **middle mouse button**). Left/right buttons map to the ST mouse buttons. Adjust **mouse sensitivity** in the Configuration dialog (or `--mouse-sensitivity=N`).
 
 ### Joystick on the numeric keypad
 
