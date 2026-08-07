@@ -11,20 +11,43 @@
 
 ## Contents
 
-1. [What is emulated](#1-what-is-emulated)
-2. [Requirements](#2-requirements)
-3. [Quick start](#3-quick-start)
-4. [The main window](#4-the-main-window)
-5. [Floppy disks](#5-floppy-disks)
-6. [The game library](#6-the-game-library)
-7. [Keyboard, mouse and joysticks](#7-keyboard-mouse-and-joysticks)
-8. [Configuration](#8-configuration)
-9. [Snapshots (save states)](#9-snapshots-save-states)
-10. [Screenshots](#10-screenshots)
-11. [The debugger](#11-the-debugger)
-12. [Command-line options](#12-command-line-options)
-13. [The configuration file](#13-the-configuration-file)
-14. [Troubleshooting](#14-troubleshooting)
+- [ASE — Atari System Emulator · User Manual](#ase--atari-system-emulator--user-manual)
+  - [Contents](#contents)
+  - [1. What is emulated](#1-what-is-emulated)
+  - [2. Requirements and installation](#2-requirements-and-installation)
+    - [TOS ROM image](#tos-rom-image)
+    - [Installing on Windows](#installing-on-windows)
+    - [Installing on Linux](#installing-on-linux)
+    - [Installing on macOS](#installing-on-macos)
+  - [3. Quick start](#3-quick-start)
+  - [4. The main window](#4-the-main-window)
+  - [5. Floppy disks](#5-floppy-disks)
+  - [6. The game library](#6-the-game-library)
+    - [Setting it up](#setting-it-up)
+    - [Scraping (downloading metadata \& artwork)](#scraping-downloading-metadata--artwork)
+    - [Recognised menu-disk names](#recognised-menu-disk-names)
+    - [Browsing and launching](#browsing-and-launching)
+  - [7. Keyboard, mouse and joysticks](#7-keyboard-mouse-and-joysticks)
+    - [Input capture](#input-capture)
+    - [Keyboard](#keyboard)
+    - [Mouse](#mouse)
+    - [Joystick on the numeric keypad](#joystick-on-the-numeric-keypad)
+    - [Gamepads](#gamepads)
+  - [8. Configuration](#8-configuration)
+    - [Setup](#setup)
+    - [Display](#display)
+    - [Joystick](#joystick)
+    - [Directories](#directories)
+  - [9. Snapshots (save states)](#9-snapshots-save-states)
+  - [10. Screenshots](#10-screenshots)
+  - [11. The debugger](#11-the-debugger)
+    - [CPU tab](#cpu-tab)
+    - [Breakpoints](#breakpoints)
+    - [Memory tab](#memory-tab)
+  - [12. Command-line options](#12-command-line-options)
+    - [12.1 Measuring performance (`--profile`)](#121-measuring-performance---profile)
+  - [13. The configuration file](#13-the-configuration-file)
+  - [14. Troubleshooting](#14-troubleshooting)
 
 ---
 
@@ -48,7 +71,7 @@ Some of the copy-protection tricks used by certain games are still not emulated,
 
 Hard drive emulation is not available yet, but it will be one of my next goals.
 
-## 2. Requirements
+## 2. Requirements and installation
 
 ### TOS ROM image
 
@@ -61,17 +84,104 @@ ASE needs a TOS ROM image, which is **not included** (TOS is copyrighted by Atar
 
 **EmuTOS** should work, but I have not tested it, and I cannot guarantee proper support for any version of **EmuTOS**, as the emulator focuses on compatibility with original software.
 
+### Installing on Windows
 
-### Native libraries
+Unzip the release package anywhere and run `ASE.exe`. Nothing else is needed.
 
-The release packages already include the two native libraries ASE uses: `SDL2` (audio and game controllers) and `moira` (the 68000 core). If you build from source, they must be present in the application folder. See the repository's build instructions.
+### Installing on Linux
 
-On Linux, SDL2 must be installed according to your distribution.
+1. Unzip the release package anywhere.
+
+2. **Install SDL2 from your distribution.** ASE does *not* bundle it, because a copy built against the wrong system libraries would break audio or the gamepads. The **runtime** package is enough — you do not need the `-dev`/`-devel` one:
+
+   | Distribution | Command |
+   |---|---|
+   | Debian, Ubuntu, Raspberry Pi OS, Mint | `sudo apt install libsdl2-2.0-0` |
+   | Fedora, RHEL | `sudo dnf install SDL2` |
+   | Arch, Manjaro | `sudo pacman -S sdl2` |
+   | openSUSE | `sudo zypper install libSDL2-2_0-0` |
+
+   ASE looks for `libSDL2.so`, `libSDL2-2.0.so.0` and `libSDL2-2.0.so`, in that order, so the plain runtime package (which only installs the versioned `libSDL2-2.0.so.0`) works. A copy of the library placed next to the executable wins over the system one, should you ever need to pin a specific version.
+
+3. Run it:
+
+   ```bash
+   ./ASE
+   ```
+
+**If ASE exits at startup complaining about `moira.so`,** the file itself is normally present: the message means one of *its* dependencies could not be loaded. ASE prints the system's own explanation, which names the missing piece.
+
+**Graphics session** — the window is X11-based. Inside a Wayland session it runs through **XWayland**, which is installed by default on the usual desktops and needs no action from you. Only if you have forced `SDL_VIDEODRIVER=wayland` in your environment will ASE come up with no keyboard, mouse or gamepad at all: unset it, and ASE will select X11 by itself.
+
+**Video previews in the library** are optional and use the system's **libVLC** (`sudo apt install vlc`, or your distribution's equivalent). Without it everything else still works and the screenshot is shown in place of the video.
+
+### Installing on macOS
+
+ASE ships as a `.dmg` disk image. It requires **macOS 11 Big Sur or later**.
+
+The app is distributed **without an Apple developer signature and without notarization**. Because of that, macOS blocks it the first time you open it and warns that it cannot verify whether it contains malicious software. This does *not* mean the app is damaged — you simply have to authorize it manually, once.
+
+**1. Install**
+
+- Drag `ASE.app` into your **Applications** folder.
+- Eject the disk image and open `ASE.app` **from Applications**.
+
+**2. Authorize the app the first time**
+
+The steps depend on your macOS version.
+
+*macOS 15 Sequoia or later*
+
+- Double-click `ASE.app`. A security warning appears: click **Done** or **OK**.
+- Open **System Settings ▸ Privacy & Security**.
+- Scroll down to the **Security** section. You will see a message saying that “ASE” was blocked because it is not from an identified developer.
+- Click **Open Anyway** and authenticate with Touch ID or your administrator password.
+- Confirm by clicking **Open** in the final dialog.
+
+*macOS 14 Sonoma or earlier*
+
+- Right-click (or Control-click) `ASE.app` in your Applications folder.
+- Choose **Open** from the contextual menu.
+- Click **Open** again in the dialog that appears.
+
+From then on you can launch ASE with a normal double-click. You only need to do this once — or again after installing a new version.
+
+**3. Alternative: Terminal**
+
+If you prefer to remove the quarantine attribute directly, open **Terminal** (Applications ▸ Utilities ▸ Terminal) and run:
+
+```bash
+xattr -dr com.apple.quarantine /Applications/ASE.app
+```
+
+After running the command, `ASE.app` opens with a double-click and no further warnings.
+
+**4. Command-line executable**
+
+The emulator binary is named `ASE` and lives inside the app bundle at:
+
+```
+/Applications/ASE.app/Contents/MacOS/ASE
+```
+
+You can launch it from Terminal to see the console output or to pass [command-line options](#12-command-line-options). If you copy the `ASE` binary somewhere else and macOS reports that it lacks execute permission, grant it with:
+
+```bash
+chmod +x ASE
+```
+
+**5. Frequently asked questions**
+
+- *“The application is damaged and can’t be opened”* — this is what macOS reports when the file still carries the quarantine attribute after being downloaded from the internet. Apply the `xattr` command from point 3.
+- *Is it safe?* — an Apple developer signature requires a paid yearly subscription. Its absence says nothing about what the app contains, only that Apple has not verified its origin. Download ASE only from its official site and, if you wish, verify the checksum published alongside the file.
+- *Do I have to repeat this for every update?* — yes. Each newly downloaded version is flagged again as having come from the internet.
+
+**Video previews in the library** use the copy of **VLC** installed in *Applications*; ASE finds `VLC.app` on its own. Without it the screenshot is shown in place of the video.
 
 ## 3. Quick start
 
 1. You must have a dump of your own original TOS ROM from an Atari ST in order to run ASE.
-2. Open **Emulation ▸ Configuration**, pick your **Atari model**, **memory** size and select your **TOS image** file, then close the dialog. The emulator resets and boots into the GEM desktop.
+2. Open **Emulation ▸ Configuration**, pick your **Atari model**, **memory** size and select your **TOS image** file, then close the dialog.
 3. You can load a disk image in the same way you would insert a disk into your ST with **File ▸ Open disk image** (or just **drag & drop** an `.st`, `.msa`, `.stx` or `.zip` file onto the window).
 4. Click inside the emulator screen and press **F12** (or click the **middle mouse button**) to capture the keyboard and mouse. Press it again to release them and get the menu back.
 
@@ -81,12 +191,12 @@ That's it! you are on an Atari ST.
 
 ```
 ┌───────────────────────────────────────────────┐
-│ File   Emulation   Help                       │  ← menu (hidden while input is captured)
+│ File   Emulation   Help                       │  ← menu (disabled while input is captured)
 │                                               │
 │                emulated screen                │
 │                                               │
 ├───────────────────────────────────────────────┤
-│ status messages               A: T12 S05 [led]│  ← status bar + drive activity + LED
+│ status messages               A: T12 S05 [led]│  ← status bar + drive activity
 └───────────────────────────────────────────────┘
 ```
 
@@ -94,7 +204,8 @@ That's it! you are on an Atari ST.
 - **Emulation** — configuration dialog, debugger, machine reset.
 - **Help** — about box.
 - The **drive LED** on the right of the status bar lights up while the floppy is being accessed. Next to it, the **drive activity indicator** shows which drive, track and sector is being read (`A: T12 S05`). Since floppy loading is silent, this is how you tell a long loader from a crashed one: if the numbers keep changing, it is still loading; when the drive goes idle the indicator disappears with the LED after a couple of seconds.
-- At startup ASE checks GitHub for a newer release and prints a notice in the console if one exists. You can configure this behavior and disable the check for new versions from the “About” window in the “Help” menu.
+- At startup ASE checks GitHub for a newer release. If there is one, a window comes up with the new version number and its publication date, and two ways out: **Update**, which opens the download page in your browser — the emulator keeps running, so you can install it whenever it suits you — or **Continue**, which goes straight to the machine. The emulation stays frozen until you answer. The notice is also printed in the console.
+- That window carries the same **Check for updates** switch as the “About” box (**Help ▸ About**), so you can turn the check off without hunting for it in the menus.
 
 
 ## 5. Floppy disks
@@ -112,7 +223,7 @@ That's it! you are on an Atari ST.
 
 - **File ▸ Open disk image**
 - **Drag & drop** an image file onto the emulator window
-- `--floppy=<path>` on the command line (also remembered in the configuration file)
+- `--floppy=<path>` on the command line (the path is also the one stored in the configuration file, so it is kept if you save the settings during the session)
 
 After inserting, ASE offers to **reboot**: answer *Yes* if you want to boot from the disk, *No* to keep the current session (e.g. swapping to disk 2 mid-game).
 
@@ -131,7 +242,7 @@ Open the browser with **File ▸ Library…**; set everything up with **File ▸
 - **Library folder** — the folder that holds your disk images (`.st`, `.msa`, `.stx`, `.zip`). ASE also stores the catalogue (`Library.json`) and the downloaded artwork (a `Media` sub-folder) here. Can also be set with `--library-dir`.
 - **ScreenScraper user / password** — your own free account at [screenscraper.fr](https://www.screenscraper.fr). Scraping needs one: the site meters how much each account may download per day. The password is stored *obfuscated* in the configuration file rather than in plain text — this is light protection, not real security, so don't reuse a sensitive password.
 - **Download media** — when on, the scraper also downloads box art, a title screen, a screenshot and a preview video for each game. Turn it off to fetch just the text metadata.
-- **VLC path** *(Windows only)* — the preview videos play through **VLC**. ASE does **not** bundle VLC (it is large); it reuses the copy already installed on your PC. Leave this empty to auto-detect a standard `C:\Program Files\VideoLAN\VLC` install, or point it at a custom location. Without VLC everything else still works — the screenshot is shown in place of the video. On macOS, ASE looks for `VLC.app` in *Applications* automatically.
+- **VLC path** *(Windows only)* — the preview videos play through **VLC**. ASE does **not** bundle VLC (it is large); it reuses the copy already installed on your PC. Leave this empty to auto-detect a standard `C:\Program Files\VideoLAN\VLC` install, or point it at a custom location. Without VLC everything else still works — the screenshot is shown in place of the video. On macOS, ASE looks for `VLC.app` in *Applications* automatically; on Linux it uses the system's libVLC, so installing your distribution's `vlc` package is enough. That is why this field only appears on Windows.
 
 ### Scraping (downloading metadata & artwork)
 
@@ -145,31 +256,38 @@ Worth knowing:
 
 ### Recognised menu-disk names
 
-For a menu / compilation disk to be **expanded into its individual games**, ASE has to know which cracking group it came from — and it works that out purely from the **file name**. The name must **start with** one of the prefixes below, followed by the menu number. For example, Pompey Pirates menu 61 is recognised as `PP061.st`, `Pompey Pirates 061.st` or `Pompey Pirates Menu 061.st`.
+For a menu / compilation disk to be **expanded into its individual games**, ASE has to know which cracking group it came from and which menu number it is — and it works that out purely from the **file name**. The name (extension aside) must consist of a **group identifier followed by the menu number**, and nothing else. For example, Pompey Pirates menu 61 is recognised as `PP061.st`, `POMPEY061.st`, `Pompey Pirates 061.st` or `Pompey Pirates Menu 061.st`.
 
-| Cracking group | File name must start with... ( followed by `xxx` = menu number) |
-|---|---|
-| Automation | `AUxxx`, `AUTOxxx`, `Automation xxx`, `Automation Menu xxx` |
-| Cynix | `CYxxx`, `Cynix xxx`, `Cynix Menu xxx` |
-| D-Bug | `DBxxx`, `DBUGxxx`, `D-Bug xxx`, `D-Bug Menu xxx` |
-| Electric Mouse | `EMxxx`, `Electric Mouse xxx`, `Electric Mouse Menu xxx` |
-| Flame of Finland | `FFxxx`, `FOFxxx`, `Flame of Finland xxx`, `Flame of Finland Menu xxx` |
-| Fuzion | `FZxxx`, `Fuzion xxx`, `Fuzion Menu xxx` |
-| SuperGAU | `GGxxx`, `SGxxx`, `SGAUxxx`, `SuperGAU xxx`, `SuperGAU Menu xxx` |
-| Medway Boys | `MBxxx`, `TMBxxx`, `Medway xxx`, `Medway Boys xxx`, `Medway Boys Menu xxx` |
-| Pompey Pirates | `PPxxx`, `Pompey Pirates xxx`, `Pompey Pirates Menu xxx` |
-| Pompey Pirates (Krappy Compacts) | `PKxxx`, `PPKxxx`, `PPKCxxx`, `KCxxx`, `Krappy xxx` |
-| Sewer Doc Disk | `SDxxx`, `Sewer Doc Disk xxx`, `Sewer Doc Disk Menu xxx` |
-| Spaced Out | `SOxxx`, `Spaced Out xxx`, `Spaced Out Menu xxx` |
-| Superior | `SUxxx`, `Superior xxx`, `Superior Menu xxx` |
-| T. E. R. Doc Disk | `TExxx`, `T. E. R. Doc Disk xxx`, `T. E. R. Doc Disk Menu xxx` |
-| Vectronix | `VExxx`, `Vectronix xxx`, `Vectronix Menu xxx` |
+Every group can be written in three ways: its **two-letter code**, its **full name** (optionally followed by the word `Menu`), and one or more **alternative abbreviations**. In the table, `xxx` is the menu number.
+
+| Cracking group | Two-letter code | Full name | Other abbreviations |
+|---|---|---|---|
+| Automation | `AUxxx` | `Automation xxx`, `Automation Menu xxx` | `AUTOxxx` |
+| Cynix | `CYxxx` | `Cynix xxx`, `Cynix Menu xxx` | — |
+| D-Bug | `DBxxx` | `D-Bug xxx`, `D-Bug Menu xxx` | `DBUGxxx` |
+| Electric Mouse | `EMxxx` | `Electric Mouse xxx`, `Electric Mouse Menu xxx` | `EMOUSExxx` |
+| Flame of Finland | `FFxxx` | `Flame of Finland xxx`, `Flame of Finland Menu xxx` | `FOFxxx` |
+| Fuzion | `FZxxx` | `Fuzion xxx`, `Fuzion Menu xxx` | — |
+| Medway Boys | `MBxxx` | `Medway Boys xxx`, `Medway Boys Menu xxx` | `TMBxxx`, `MEDWAYxxx` |
+| Pompey Pirates | `PPxxx` | `Pompey Pirates xxx`, `Pompey Pirates Menu xxx` | `POMPEYxxx` |
+| Pompey Pirates (Krappy Compacts) | `PKxxx` | — (see note below) | `PPKxxx`, `PPKCxxx`, `KCxxx`, `KRAPPYxxx` |
+| Sewer Doc Disk | `SDxxx` | `Sewer Doc Disk xxx`, `Sewer Doc Disk Menu xxx` | `SEWERDOCxxx`, `SDDxxx` |
+| Spaced Out | `SOxxx` | `Spaced Out xxx`, `Spaced Out Menu xxx` | `SPACEDxxx`, `PSOUxxx` |
+| SuperGAU | `GGxxx` | `SuperGAU xxx`, `SuperGAU Menu xxx` | `SGxxx`, `SGAUxxx` |
+| Superior | `SUxxx` | `Superior xxx`, `Superior Menu xxx` | — |
+| T. E. R. Doc Disk | `TExxx` | `T. E. R. Doc Disk xxx`, `T. E. R. Doc Disk Menu xxx` | `TERDOCxxx`, `TERDDxxx` |
+| Vectronix | `VExxx` | `Vectronix xxx`, `Vectronix Menu xxx` | `VECTxxx` |
 
 A few things worth knowing:
 
-- **Case, spaces and separators don't matter.** Upper/lower case, spaces, hyphens, dots and underscores are all ignored, and anything in parentheses is stripped — so `au061.st`, `AU 061.st`, `AU-061 (v2).st` and `Automation Menu 061 (1990).st` are all treated the same.
+- **Case, spaces and separators don't matter.** Upper/lower case, spaces, hyphens, dots and underscores are all ignored — so `au061.st`, `AU 061.st`, `AU-061.st` and `A.U. 061.st` are all the same name.
+- **Anything in parentheses is ignored**, which is where release info belongs: `AU061 (v2).st`, `Automation Menu 061 (1990) (cracked).st` and `PP061 (Disk 1).st` all match. Note that only `(round brackets)` are stripped — a `[cr]` or `{1990}` comment stays in the name and stops the match.
+- **The word `Disk` is ignored anywhere in the name**, so `Automation Menu Disk 499.st` works as well as `Automation Menu 499.st`.
+- **Everything else in the name must be part of the identifier.** The match is on the whole name, not just its beginning: `AU061 Rev A.st` is *not* recognised, while `AU061 (Rev A).st` is.
 - **`xxx` is the menu number exactly as it is catalogued** — keep any leading zeros (e.g. `061`, not `61`).
-- **Multi-disk menus** carry a trailing letter (`A`, `B`, `C`…): `AU100A`, `AU100B`. You can also spell the disk out as `(Part A)` / `(Part B)`, or as `(Disk 1 of 2)` / `(Disk 2 of 2)` — disk 1 → `A`, disk 2 → `B`, and so on.
+- **Multi-disk menus** carry a trailing letter (`A`, `B`, `C`…): `AU100A`, `AU100B`. You can also spell the disk out as `(Part A)` / `(Part B)`, or as `(Disk 1 of 2)` / `(Disk 2 of 2)` — disk 1 → `A`, disk 2 → `B`, and so on. So `AU100A.st`, `Automation 100 (Part A).st` and `Automation Menu 100 (Disk 1 of 2).st` all mean the same disk.
+- **The word `Menu` only follows the full group name**, never an abbreviation: `Automation Menu 061` is recognised, `AU Menu 061` is not (use `AU061`).
+- **For the Krappy Compacts use `PK` or one of its abbreviations.** They were released by Pompey Pirates, so writing the group out in full (`Pompey Pirates 061`) is ambiguous and can pull in the games of the ordinary Pompey Pirates menu with the same number.
 - This naming **only matters for menu / compilation disks**. An ordinary single-game image is scraped by its plain title and needs no special name.
 
 ### Browsing and launching
@@ -254,7 +372,9 @@ ASE renders through an OpenGL **CRT shader** that can be tuned live with sliders
 | Mask | Phosphor / shadow-mask pattern |
 | Noise | Analogue signal noise |
 
-If you’re not into the whole CRT emulation thing, set all the values to 0 for a clean, pixel-sharp image.
+If you’re not into the whole CRT emulation thing — or the GPU is struggling — flip the **Disable all effects** switch: ASE then draws the picture with a plain shader that does no post-processing at all, for a clean, pixel-sharp image. This is faster than sliding every effect down to 0, because at 0 the GPU still runs the full shader for every pixel; it just has nothing to show for it. It makes a real difference on modest hardware such as a Raspberry Pi.
+
+The slider values are remembered while the switch is on (they are simply greyed out), so turning it back off restores your CRT look. The setting can also be passed on the command line as `--no-effects` and lives in the configuration file as `DisableCrtEffects`.
 
 ### Joystick
 
@@ -353,22 +473,100 @@ Only **RAM is writable**; ROM and the I/O area are read-only in the editor (and 
 ASE [options]
 ```
 
+`ASE --help` (or `-h`) prints the same list, grouped as below, and exits without starting the machine. An **unrecognised option does the same**, naming the offending one first — a typo never becomes a silent misconfiguration.
+
+Options written `[=true|false]` also work bare, in which case they mean *true* (`--no-effects` = `--no-effects=true`). Those written `=true|false` need the value spelled out: a bare `--maxspeed` changes nothing.
+
+**Machine**
+
 | Option | Description |
 |--------|-------------|
-| `--tos=<path>` | Use this TOS ROM (overrides the configured one) |
-| `--floppy=<image>` | Start with a floppy image inserted in drive A |
-| `--snapshot=<path>` | Restore a machine snapshot (`.snap`) on startup |
-| `--snapshots-dir=<path>` | Directory where **F11** saves machine snapshots |
-| `--screenshots-dir=<path>` | Directory where **Shift+F11** saves PNG screenshots |
-| `--library-dir=<path>` | Folder of the [game library](#6-the-game-library) |
-| `--altconfig=<path>` | Load an alternative configuration file instead of the default one |
-| `--maxspeed=true\|false` | Run as fast as the host allows instead of original ST speed |
-| `--mouse-sensitivity=N` | Mouse sensitivity (e.g. `2.5`) |
+| `--tos=<path>` | TOS ROM image (192 KB for ST/Mega, 256 KB for STE), overriding the configured one |
+| `--altconfig=<path>` | Load this configuration file instead of the default one |
+| `--maxspeed=true\|false` | Run as fast as the host allows instead of at original ST speed |
+
+**Media and directories**
+
+| Option | Description |
+|--------|-------------|
+| `--floppy=<path>` | Start with a disk image (`.st`/`.msa`/`.stx`/`.zip`) in drive A |
+| `--snapshot=<path>` | Restore a machine [snapshot](#9-snapshots-save-states) (`.snap`) on startup |
+| `--library-dir=<path>` | Folder of the [game library](#6-the-game-library) (disk images + `Library.json`) |
+| `--snapshots-dir=<path>` | Where **F11** saves machine snapshots |
+| `--screenshots-dir=<path>` | Where **Shift+F11** saves PNG screenshots |
+
+**Display and input**
+
+| Option | Description |
+|--------|-------------|
+| `--no-effects[=true\|false]` | Bypass the [CRT shader](#display) and draw with a plain one — faster on weak GPUs |
+| `--mouse-sensitivity=N` | Mouse sensitivity, e.g. `2.5` (default: `2`) |
+
+**Timing (advanced)**
+
+| Option | Description |
+|--------|-------------|
+| `--cycleexact[=true\|false]` | Cycle-exact bus wait states (default: on) |
+| `--busphase=N` | Phase of the 4-cycle MMU bus grid, `0`–`3` (default: `0`) |
+| `--mfpwait=N` | Extra wait cycles per MFP register access (default: `4`) |
+
+**Diagnostics**
+
+| Option | Description |
+|--------|-------------|
 | `--debug[=level]` | Console verbosity: `none`, `quiet`, `information`, `full` (bare `--debug` = full) |
-| `--cycleexact[=true\|false]` | Cycle-exact bus timing (wait states). On by default |
-| `--busphase=N` | Advanced: phase of the 4-cycle memory bus grid (0–3) |
-| `--mfpwait=N` | Advanced: extra wait cycles for MFP register access |
-| `--help`, `-h` | Show the options summary |
+| `--profile[=N]` | Print a [per-frame timing breakdown](#121-measuring-performance---profile) every N frames (default: 50) |
+| `--help`, `-h` | Show the options summary and exit |
+
+Worth knowing:
+
+- **Arguments are applied in the order you write them**, and `--altconfig` replaces the *whole* configuration loaded so far. Put it first: anything set before it is lost.
+- Command-line values override the [configuration file](#13-the-configuration-file) **for that session only**. They end up written to disk only if you save settings from one of the emulator's dialogs while it is running.
+- `--snapshot` is a launch-only argument and is never persisted.
+
+### 12.1 Measuring performance (`--profile`)
+
+If the emulator stutters, `--profile` tells you whether the machine is short of CPU or the
+picture simply is not being presented evenly. It prints one line with the averages over the last
+N frames (`--profile=N`, default 50 — about one line per second):
+
+```
+[Profile] 50 frames | work 6.16/20.0 ms (31%, max 6.88) | cpu 4.55 video 1.46 input 0.12 publish 0.00 other 0.03 | idle 13.79 | late 0 | GL 0.09 ms (tex 0.11 on 50/143), 143.4 fps
+```
+
+| Field | Meaning |
+|-------|---------|
+| `work` | What emulating one frame costs, against the 20 ms budget of a 50 Hz PAL frame, with the percentage and the worst frame of the batch |
+| `cpu` | The 68000 and the chips it drives (MFP, PSG, FDC, blitter…) |
+| `video` | Resolving each scanline and drawing it into the framebuffer |
+| `input` | Draining the SDL event queue (keyboard, mouse, gamepad) |
+| `publish` | Handing the finished frame to the renderer (a buffer swap, so it reads as 0.00) |
+| `other` | Everything else in the frame loop |
+| `idle` | What was left of the 20 ms after the work was done |
+| `late` | Frames of the batch that went over budget — the direct measure of dropped frames |
+| `GL` | CPU time per presented frame, of which `tex` is the texture upload, and the rate at which frames reach the screen. `on 50/143` means 50 of the 143 drawn frames carried a new emulated frame; the rest redraw the texture as it is, so `tex` is the cost of one real upload |
+
+Reading it:
+
+- **`work` near 20 ms, `idle` near zero, `late` climbing** — the host cannot keep up. The split
+  tells you where the time goes.
+- **Plenty of `idle` but the picture still stutters** — the emulation is fine and the problem is
+  presentation. Note that 50 Hz emulation on a 60 Hz screen judders by construction, however much
+  headroom there is.
+- **`cpu` takes most of `work` and there is nothing left** — this is the one knob with real reach:
+  `CpuSyncSliceCycles` in the [configuration file](#13-the-configuration-file). Raising it from the
+  default `4` to `16` cut `cpu` by about 15% on my machine, and `64` by about 30%. The cost is
+  coarser timer interrupts, so start at `16` and go back to `4` if a demo or game that depends on
+  fine timing misbehaves.
+- **`GL` frame rate well below the rest** — the [CRT effects](#8-configuration) are too much for
+  the GPU. The cheapest fix is the **Disable all effects** switch (or `--no-effects`), which
+  bypasses the shader entirely; turning individual sliders down helps far less, since the shader
+  runs whole regardless of the values. The GPU works asynchronously, so an expensive shader shows
+  up as a lower frame rate, not as a longer render time.
+
+Measuring is not free: while enabled the profiler reads the clock about 60,000 times per second
+(well under 1% even on a Raspberry Pi), and that cost is included in the numbers it prints. With
+the option absent no clock is read at all.
 
 ## 13. The configuration file
 
@@ -385,13 +583,16 @@ Everything in the Configuration dialog is stored there, plus a few options that 
 |-----|---------|---------|
 | `MaxSpeed` | `false` | Uncapped emulation speed |
 | `ShowBorders` | `true` | Show the screen borders (overscan area) around the 320×200 display. Set to `false` to crop to the classic picture |
+| `DisableCrtEffects` | `false` | Bypass the CRT shader (plain blit). Same as the *Disable all effects* switch and `--no-effects` |
 | `CycleExactBus` | `true` | Cycle-exact memory wait states. Needed by demos and games with cycle-counted raster code (e.g. Spectrum 512 pictures); costs a little performance |
-| `CpuSyncSliceCycles` | `4` | CPU/peripheral interleave granularity in cycles. `4` = maximum compatibility, higher = slightly faster but coarser timers |
+| `CpuSyncSliceCycles` | `4` | CPU/peripheral interleave granularity in cycles. `4` = maximum compatibility, higher = faster but coarser timers (`16` ≈ 15% less CPU time, `64` ≈ 30%). The first thing to try on a slow host |
 | `SampleRate` | `44100` | Audio output sample rate |
 | `KeyJoy1Up/Down/Left/Right/Fire` | numpad 8/5/4/6/0 | SDL scancodes for the keyboard joystick |
 | `DebugMode` | `none` | Console verbosity (same values as `--debug`) |
 
 The file is plain JSON — edit it with the emulator closed, or use `--altconfig` to keep several machine setups side by side (e.g. one for ST games, one for STE demos).
+
+⚠️ **Saving settings always writes the default `config.json`**, even in a session started with `--altconfig`: the alternative file is read, never written. To change one of those setups, edit its file directly.
 
 ## 14. Troubleshooting
 
@@ -413,8 +614,14 @@ The file is plain JSON — edit it with the emulator closed, or use `--altconfig
 
 **The screen has been black for a while — is it still loading?** — watch the status bar: while the floppy is being read, the drive LED is lit and the activity indicator next to it (`A: T12 S05`) keeps changing track/sector. If it stops changing and the LED goes off, the program is no longer reading the disk.
 
+**On macOS: “ASE is damaged and can’t be opened”, or “Apple could not verify…”** — the app has no Apple developer signature, so macOS quarantines it on download. Authorize it once as described in [Installing on macOS](#installing-on-macos), or remove the quarantine attribute with `xattr -dr com.apple.quarantine /Applications/ASE.app`.
+
+**On Linux ASE exits saying `SDL2` (or `libSDL2.so`) was not found** — SDL2 is not bundled on Linux. Install your distribution's runtime package (`libsdl2-2.0-0`, `SDL2`, `sdl2`…), see [Installing on Linux](#installing-on-linux).
+
+**On Linux nothing responds — no keyboard, no mouse, no gamepad** — ASE needs the X11 video driver (through XWayland inside a Wayland session). Check that you have not forced `SDL_VIDEODRIVER=wayland` in your environment: an explicit value always wins over the one ASE selects.
+
 **On macOS the file dialogs show every file type** — this is intentional: macOS refuses to enable files whose extension has no registered type (`.st`, `.msa`, `.stx`, `.snap` would show up greyed out and unselectable if filtered), so ASE disables the extension filter there. Just pick the right file.
 
 ---
 
-*Manual for ASE 1.x — The Bit Culture. Corrections and improvements are welcome via pull request.*
+*Manual for ASE 1.x — The Bit Culture.*
