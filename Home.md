@@ -11,43 +11,43 @@
 
 ## Contents
 
-- [ASE — Atari System Emulator · User Manual](#ase--atari-system-emulator--user-manual)
-  - [Contents](#contents)
-  - [1. What is emulated](#1-what-is-emulated)
-  - [2. Requirements and installation](#2-requirements-and-installation)
-    - [TOS ROM image](#tos-rom-image)
-    - [Installing on Windows](#installing-on-windows)
-    - [Installing on Linux](#installing-on-linux)
-    - [Installing on macOS](#installing-on-macos)
-  - [3. Quick start](#3-quick-start)
-  - [4. The main window](#4-the-main-window)
-  - [5. Floppy disks](#5-floppy-disks)
-  - [6. The game library](#6-the-game-library)
-    - [Setting it up](#setting-it-up)
-    - [Scraping (downloading metadata \& artwork)](#scraping-downloading-metadata--artwork)
-    - [Recognised menu-disk names](#recognised-menu-disk-names)
-    - [Browsing and launching](#browsing-and-launching)
-  - [7. Keyboard, mouse and joysticks](#7-keyboard-mouse-and-joysticks)
-    - [Input capture](#input-capture)
-    - [Keyboard](#keyboard)
-    - [Mouse](#mouse)
-    - [Joystick on the numeric keypad](#joystick-on-the-numeric-keypad)
-    - [Gamepads](#gamepads)
-  - [8. Configuration](#8-configuration)
-    - [Setup](#setup)
-    - [Display](#display)
-    - [Joystick](#joystick)
-    - [Directories](#directories)
-  - [9. Snapshots (save states)](#9-snapshots-save-states)
-  - [10. Screenshots](#10-screenshots)
-  - [11. The debugger](#11-the-debugger)
-    - [CPU tab](#cpu-tab)
-    - [Breakpoints](#breakpoints)
-    - [Memory tab](#memory-tab)
-  - [12. Command-line options](#12-command-line-options)
-    - [12.1 Measuring performance (`--profile`)](#121-measuring-performance---profile)
-  - [13. The configuration file](#13-the-configuration-file)
-  - [14. Troubleshooting](#14-troubleshooting)
+- [ASE — Atari System Emulator · User Manual](#user-content-ase--atari-system-emulator--user-manual)
+  - [Contents](#user-content-contents)
+  - [1. What is emulated](#user-content-1-what-is-emulated)
+  - [2. Requirements and installation](#user-content-2-requirements-and-installation)
+    - [TOS ROM image](#user-content-tos-rom-image)
+    - [Installing on Windows](#user-content-installing-on-windows)
+    - [Installing on Linux](#user-content-installing-on-linux)
+    - [Installing on macOS](#user-content-installing-on-macos)
+  - [3. Quick start](#user-content-3-quick-start)
+  - [4. The main window](#user-content-4-the-main-window)
+  - [5. Floppy disks](#user-content-5-floppy-disks)
+  - [6. The game library](#user-content-6-the-game-library)
+    - [Setting it up](#user-content-setting-it-up)
+    - [Scraping (downloading metadata \& artwork)](#user-content-scraping-downloading-metadata--artwork)
+    - [Recognised menu-disk names](#user-content-recognised-menu-disk-names)
+    - [Browsing and launching](#user-content-browsing-and-launching)
+  - [7. Keyboard, mouse and joysticks](#user-content-7-keyboard-mouse-and-joysticks)
+    - [Input capture](#user-content-input-capture)
+    - [Keyboard](#user-content-keyboard)
+    - [Mouse](#user-content-mouse)
+    - [Joystick on the numeric keypad](#user-content-joystick-on-the-numeric-keypad)
+    - [Gamepads](#user-content-gamepads)
+  - [8. Configuration](#user-content-8-configuration)
+    - [Setup](#user-content-setup)
+    - [Display](#user-content-display)
+    - [Joystick](#user-content-joystick)
+    - [Directories](#user-content-directories)
+  - [9. Snapshots (save states)](#user-content-9-snapshots-save-states)
+  - [10. Screenshots](#user-content-10-screenshots)
+  - [11. The debugger](#user-content-11-the-debugger)
+    - [CPU tab](#user-content-cpu-tab)
+    - [Breakpoints](#user-content-breakpoints)
+    - [Memory tab](#user-content-memory-tab)
+  - [12. Command-line options](#user-content-12-command-line-options)
+    - [12.1 Measuring performance (`--profile`)](#user-content-121-measuring-performance---profile)
+  - [13. The configuration file](#user-content-13-the-configuration-file)
+  - [14. Troubleshooting](#user-content-14-troubleshooting)
 
 ---
 
@@ -75,7 +75,7 @@ Hard drive emulation is not available yet, but it will be one of my next goals.
 
 ### TOS ROM image
 
-ASE needs a TOS ROM image, which is **not included** (TOS is copyrighted by Atari). Configure its path the first time you run the emulator (see [Quick start](#3-quick-start)).
+ASE needs a TOS ROM image, which is **not included** (TOS is copyrighted by Atari). Configure its path the first time you run the emulator (see [Quick start](#user-content-3-quick-start)).
 
 | Model selected | Compatible TOS | ROM size |
 |----------------|---------------|----------|
@@ -164,7 +164,7 @@ The emulator binary is named `ASE` and lives inside the app bundle at:
 /Applications/ASE.app/Contents/MacOS/ASE
 ```
 
-You can launch it from Terminal to see the console output or to pass [command-line options](#12-command-line-options). If you copy the `ASE` binary somewhere else and macOS reports that it lacks execute permission, grant it with:
+You can launch it from Terminal to see the console output or to pass [command-line options](#user-content-12-command-line-options). If you copy the `ASE` binary somewhere else and macOS reports that it lacks execute permission, grant it with:
 
 ```bash
 chmod +x ASE
@@ -200,7 +200,7 @@ That's it! you are on an Atari ST.
 └───────────────────────────────────────────────┘
 ```
 
-- **File** — open/change/eject disk images, save/restore snapshots, open the [game library](#6-the-game-library) and configure it, quit.
+- **File** — open/change/eject disk images, save/restore snapshots, open the [game library](#user-content-6-the-game-library) and configure it, quit.
 - **Emulation** — configuration dialog, debugger, machine reset.
 - **Help** — about box.
 - The **drive LED** on the right of the status bar lights up while the floppy is being accessed. Next to it, the **drive activity indicator** shows which drive, track and sector is being read (`A: T12 S05`). Since floppy loading is silent, this is how you tell a long loader from a crashed one: if the numbers keep changing, it is still loading; when the drive goes idle the indicator disappears with the LED after a couple of seconds.
@@ -227,7 +227,7 @@ That's it! you are on an Atari ST.
 
 After inserting, ASE offers to **reboot**: answer *Yes* if you want to boot from the disk, *No* to keep the current session (e.g. swapping to disk 2 mid-game).
 
-**⚠️ Writes are not persistent.** Anything the emulated machine writes to a floppy (game saves, files saved from GEM) only modifies the **in-memory copy** of the disk; the image file on your PC is never touched. If you need to keep the state of a session, use a [snapshot](#9-snapshots-save-states).
+**⚠️ Writes are not persistent.** Anything the emulated machine writes to a floppy (game saves, files saved from GEM) only modifies the **in-memory copy** of the disk; the image file on your PC is never touched. If you need to keep the state of a session, use a [snapshot](#user-content-9-snapshots-save-states).
 
 ## 6. The game library
 
@@ -307,8 +307,8 @@ A few things worth knowing:
 |-----|--------|
 | **F12** | Capture / release the keyboard and mouse. While captured, the menu is hidden, the host cursor disappears and every key goes to the Atari |
 | **Middle mouse button** | Same as F12: click on the emulator screen to capture / release the keyboard and mouse |
-| **F11** | Save a machine [snapshot](#9-snapshots-save-states) to the snapshots directory |
-| **Shift+F11** | Save a PNG [screenshot](#10-screenshots) to the screenshots directory |
+| **F11** | Save a machine [snapshot](#user-content-9-snapshots-save-states) to the snapshots directory |
+| **Shift+F11** | Save a PNG [screenshot](#user-content-10-screenshots) to the screenshots directory |
 | **F10** | Step one instruction (inside the debugger) |
 
 ### Keyboard
@@ -399,7 +399,7 @@ A snapshot is a **complete photograph of the running machine**: CPU registers, R
 
 **Saving:** three ways:
 
-- Press **F11** at any moment — no questions asked: the state is written to a timestamped `.snap` file in the snapshots directory (see [Configuration ▸ Directories](#8-configuration)). The emulation pauses for the instant it takes to write the file.
+- Press **F11** at any moment — no questions asked: the state is written to a timestamped `.snap` file in the snapshots directory (see [Configuration ▸ Directories](#user-content-8-configuration)). The emulation pauses for the instant it takes to write the file.
 - **File ▸ Save snapshot** in the main window — same as F11.
 - **Emulation ▸ Debug ▸ Memory tab ▸ Save snapshot…** — lets you pick the file name and location, e.g. to snapshot a precise instruction while stepping.
 
@@ -434,7 +434,7 @@ Press **Shift+F11** to save the current picture as a **PNG** file, named with a 
 - **Go** — type a hexadecimal address (with or without `$`) to disassemble anywhere.
 - **Registers** — every register (PC, SP, A0–A6, D0–D7) is editable: type a hex value and press Enter. Editing PC correctly refills the CPU prefetch queue.
 - **SR flags** — checkboxes for T, S, the interrupt mask and X/N/Z/V/C.
-- **Breakpoint / Run until breakpoint / Clear breakpoints** — see [Breakpoints](#breakpoints) below.
+- **Breakpoint / Run until breakpoint / Clear breakpoints** — see [Breakpoints](#user-content-breakpoints) below.
 
 ### Breakpoints
 
@@ -465,7 +465,7 @@ A full hex editor over the ST address space (RAM, ROM and hardware registers):
 
 Only **RAM is writable**; ROM and the I/O area are read-only in the editor (and reads never trigger hardware side effects, so it is always safe to browse). The status line shows the address and value under the cursor.
 
-**Save snapshot…** lives on this tab — see [Snapshots](#9-snapshots-save-states).
+**Save snapshot…** lives on this tab — see [Snapshots](#user-content-9-snapshots-save-states).
 
 ## 12. Command-line options
 
@@ -490,8 +490,8 @@ Options written `[=true|false]` also work bare, in which case they mean *true* (
 | Option | Description |
 |--------|-------------|
 | `--floppy=<path>` | Start with a disk image (`.st`/`.msa`/`.stx`/`.zip`) in drive A |
-| `--snapshot=<path>` | Restore a machine [snapshot](#9-snapshots-save-states) (`.snap`) on startup |
-| `--library-dir=<path>` | Folder of the [game library](#6-the-game-library) (disk images + `Library.json`) |
+| `--snapshot=<path>` | Restore a machine [snapshot](#user-content-9-snapshots-save-states) (`.snap`) on startup |
+| `--library-dir=<path>` | Folder of the [game library](#user-content-6-the-game-library) (disk images + `Library.json`) |
 | `--snapshots-dir=<path>` | Where **F11** saves machine snapshots |
 | `--screenshots-dir=<path>` | Where **Shift+F11** saves PNG screenshots |
 
@@ -499,7 +499,7 @@ Options written `[=true|false]` also work bare, in which case they mean *true* (
 
 | Option | Description |
 |--------|-------------|
-| `--no-effects[=true\|false]` | Bypass the [CRT shader](#display) and draw with a plain one — faster on weak GPUs |
+| `--no-effects[=true\|false]` | Bypass the [CRT shader](#user-content-display) and draw with a plain one — faster on weak GPUs |
 | `--mouse-sensitivity=N` | Mouse sensitivity, e.g. `2.5` (default: `2`) |
 
 **Timing (advanced)**
@@ -515,13 +515,13 @@ Options written `[=true|false]` also work bare, in which case they mean *true* (
 | Option | Description |
 |--------|-------------|
 | `--debug[=level]` | Console verbosity: `none`, `quiet`, `information`, `full` (bare `--debug` = full) |
-| `--profile[=N]` | Print a [per-frame timing breakdown](#121-measuring-performance---profile) every N frames (default: 50) |
+| `--profile[=N]` | Print a [per-frame timing breakdown](#user-content-121-measuring-performance---profile) every N frames (default: 50) |
 | `--help`, `-h` | Show the options summary and exit |
 
 Worth knowing:
 
 - **Arguments are applied in the order you write them**, and `--altconfig` replaces the *whole* configuration loaded so far. Put it first: anything set before it is lost.
-- Command-line values override the [configuration file](#13-the-configuration-file) **for that session only**. They end up written to disk only if you save settings from one of the emulator's dialogs while it is running.
+- Command-line values override the [configuration file](#user-content-13-the-configuration-file) **for that session only**. They end up written to disk only if you save settings from one of the emulator's dialogs while it is running.
 - `--snapshot` is a launch-only argument and is never persisted.
 
 ### 12.1 Measuring performance (`--profile`)
@@ -554,11 +554,11 @@ Reading it:
   presentation. Note that 50 Hz emulation on a 60 Hz screen judders by construction, however much
   headroom there is.
 - **`cpu` takes most of `work` and there is nothing left** — this is the one knob with real reach:
-  `CpuSyncSliceCycles` in the [configuration file](#13-the-configuration-file). Raising it from the
+  `CpuSyncSliceCycles` in the [configuration file](#user-content-13-the-configuration-file). Raising it from the
   default `4` to `16` cut `cpu` by about 15% on my machine, and `64` by about 30%. The cost is
   coarser timer interrupts, so start at `16` and go back to `4` if a demo or game that depends on
   fine timing misbehaves.
-- **`GL` frame rate well below the rest** — the [CRT effects](#8-configuration) are too much for
+- **`GL` frame rate well below the rest** — the [CRT effects](#user-content-8-configuration) are too much for
   the GPU. The cheapest fix is the **Disable all effects** switch (or `--no-effects`), which
   bypasses the shader entirely; turning individual sliders down helps far less, since the shader
   runs whole regardless of the values. The GPU works asynchronously, so an expensive shader shows
@@ -606,7 +606,7 @@ The file is plain JSON — edit it with the emulator closed, or use `--altconfig
 
 **A game/demo shows glitched rasters or drifting colour bars** — make sure `CycleExactBus` is on (it is by default) and `CpuSyncSliceCycles` is `4`.
 
-**I saved a game to disk but the file is gone next session** — floppy writes are never written back to the image file. Save a [snapshot](#9-snapshots-save-states) instead.
+**I saved a game to disk but the file is gone next session** — floppy writes are never written back to the image file. Save a [snapshot](#user-content-9-snapshots-save-states) instead.
 
 **"Could not restore snapshot"** — the `.snap` file is corrupt or from an incompatible version. If the snapshot references disk images that were moved, the machine state still restores, but re-insert the disk manually before it is accessed.
 
@@ -614,9 +614,9 @@ The file is plain JSON — edit it with the emulator closed, or use `--altconfig
 
 **The screen has been black for a while — is it still loading?** — watch the status bar: while the floppy is being read, the drive LED is lit and the activity indicator next to it (`A: T12 S05`) keeps changing track/sector. If it stops changing and the LED goes off, the program is no longer reading the disk.
 
-**On macOS: “ASE is damaged and can’t be opened”, or “Apple could not verify…”** — the app has no Apple developer signature, so macOS quarantines it on download. Authorize it once as described in [Installing on macOS](#installing-on-macos), or remove the quarantine attribute with `xattr -dr com.apple.quarantine /Applications/ASE.app`.
+**On macOS: “ASE is damaged and can’t be opened”, or “Apple could not verify…”** — the app has no Apple developer signature, so macOS quarantines it on download. Authorize it once as described in [Installing on macOS](#user-content-installing-on-macos), or remove the quarantine attribute with `xattr -dr com.apple.quarantine /Applications/ASE.app`.
 
-**On Linux ASE exits saying `SDL2` (or `libSDL2.so`) was not found** — SDL2 is not bundled on Linux. Install your distribution's runtime package (`libsdl2-2.0-0`, `SDL2`, `sdl2`…), see [Installing on Linux](#installing-on-linux).
+**On Linux ASE exits saying `SDL2` (or `libSDL2.so`) was not found** — SDL2 is not bundled on Linux. Install your distribution's runtime package (`libsdl2-2.0-0`, `SDL2`, `sdl2`…), see [Installing on Linux](#user-content-installing-on-linux).
 
 **On Linux nothing responds — no keyboard, no mouse, no gamepad** — ASE needs the X11 video driver (through XWayland inside a Wayland session). Check that you have not forced `SDL_VIDEODRIVER=wayland` in your environment: an explicit value always wins over the one ASE selects.
 
