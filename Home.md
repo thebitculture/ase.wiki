@@ -11,43 +11,50 @@
 
 ## Contents
 
-- [ASE — Atari System Emulator · User Manual](#user-content-ase--atari-system-emulator--user-manual)
-  - [Contents](#user-content-contents)
-  - [1. What is emulated](#user-content-1-what-is-emulated)
-  - [2. Requirements and installation](#user-content-2-requirements-and-installation)
-    - [TOS ROM image](#user-content-tos-rom-image)
-    - [Installing on Windows](#user-content-installing-on-windows)
-    - [Installing on Linux](#user-content-installing-on-linux)
-    - [Installing on macOS](#user-content-installing-on-macos)
-  - [3. Quick start](#user-content-3-quick-start)
-  - [4. The main window](#user-content-4-the-main-window)
-  - [5. Floppy disks](#user-content-5-floppy-disks)
-  - [6. The game library](#user-content-6-the-game-library)
-    - [Setting it up](#user-content-setting-it-up)
-    - [Scraping (downloading metadata \& artwork)](#user-content-scraping-downloading-metadata--artwork)
-    - [Recognised menu-disk names](#user-content-recognised-menu-disk-names)
-    - [Browsing and launching](#user-content-browsing-and-launching)
-  - [7. Keyboard, mouse and joysticks](#user-content-7-keyboard-mouse-and-joysticks)
-    - [Input capture](#user-content-input-capture)
-    - [Keyboard](#user-content-keyboard)
-    - [Mouse](#user-content-mouse)
-    - [Joystick on the numeric keypad](#user-content-joystick-on-the-numeric-keypad)
-    - [Gamepads](#user-content-gamepads)
-  - [8. Configuration](#user-content-8-configuration)
-    - [Setup](#user-content-setup)
-    - [Display](#user-content-display)
-    - [Joystick](#user-content-joystick)
-    - [Directories](#user-content-directories)
-  - [9. Snapshots (save states)](#user-content-9-snapshots-save-states)
-  - [10. Screenshots](#user-content-10-screenshots)
-  - [11. The debugger](#user-content-11-the-debugger)
-    - [CPU tab](#user-content-cpu-tab)
-    - [Breakpoints](#user-content-breakpoints)
-    - [Memory tab](#user-content-memory-tab)
-  - [12. Command-line options](#user-content-12-command-line-options)
-    - [12.1 Measuring performance (`--profile`)](#user-content-121-measuring-performance---profile)
-  - [13. The configuration file](#user-content-13-the-configuration-file)
-  - [14. Troubleshooting](#user-content-14-troubleshooting)
+- [ASE — Atari System Emulator · User Manual](#ase--atari-system-emulator--user-manual)
+  - [Contents](#contents)
+  - [1. What is emulated](#1-what-is-emulated)
+  - [2. Requirements and installation](#2-requirements-and-installation)
+    - [TOS ROM image](#tos-rom-image)
+    - [Installing on Windows](#installing-on-windows)
+    - [Installing on Linux](#installing-on-linux)
+    - [Installing on macOS](#installing-on-macos)
+  - [3. Quick start](#3-quick-start)
+  - [4. The main window](#4-the-main-window)
+  - [5. Floppy disks](#5-floppy-disks)
+  - [6. The game library](#6-the-game-library)
+    - [Setting it up](#setting-it-up)
+    - [Scraping (downloading metadata \& artwork)](#scraping-downloading-metadata--artwork)
+    - [Recognised menu-disk names](#recognised-menu-disk-names)
+    - [Browsing and launching](#browsing-and-launching)
+  - [7. Keyboard, mouse and joysticks](#7-keyboard-mouse-and-joysticks)
+    - [Input capture](#input-capture)
+    - [Keyboard](#keyboard)
+    - [Mouse](#mouse)
+    - [Joystick on the numeric keypad](#joystick-on-the-numeric-keypad)
+    - [Gamepads](#gamepads)
+  - [8. Configuration](#8-configuration)
+    - [Setup](#setup)
+    - [Display](#display)
+      - [Monochrome monitor](#monochrome-monitor)
+    - [Joystick](#joystick)
+    - [Directories](#directories)
+    - [MIDI](#midi)
+    - [MIDI and the Roland MT-32](#midi-and-the-roland-mt-32)
+    - [The MT-32 toolbox](#the-mt-32-toolbox)
+      - [Replacing YM2149 voices with MT-32 instruments](#replacing-ym2149-voices-with-mt-32-instruments)
+      - [Saving a mapping as a game profile](#saving-a-mapping-as-a-game-profile)
+  - [9. Snapshots (save states)](#9-snapshots-save-states)
+  - [10. Screenshots](#10-screenshots)
+  - [11. The debugger](#11-the-debugger)
+    - [CPU tab](#cpu-tab)
+    - [Breakpoints](#breakpoints)
+    - [Memory tab](#memory-tab)
+  - [12. Command-line options](#12-command-line-options)
+    - [12.1 Measuring performance (`--profile`)](#121-measuring-performance---profile)
+  - [13. The configuration file](#13-the-configuration-file)
+    - [Window positions and sizes](#window-positions-and-sizes)
+  - [14. Troubleshooting](#14-troubleshooting)
 
 ---
 
@@ -58,14 +65,15 @@
 | **CPU** | Motorola 68000 (Moira core), with optional cycle-exact bus timing (memory wait states, E-clock synchronized ACIA access) |
 | **Models** | Atari STF/FM, Atari STF/FM + Blitter (Mega ST), Atari STE |
 | **Memory** | 512 KB, 1 MB, 2 MB or 4 MB, with real MMU bank behaviour (TOS cold-boot memory detection works unpatched) |
-| **Video** | Low and medium resolution on a colour monitor, ST 512-colour / STE 4096-colour palettes, full overscan border emulation (top/bottom/left/right border removal tricks), mid-line palette effects (Spectrum 512 pictures, raster splits), STE line width register |
+| **Video** | Low and medium resolution on a colour monitor, ST 512-colour / STE 4096-colour palettes, full overscan border emulation (top/bottom/left/right border removal tricks), mid-line palette effects (Spectrum 512 pictures, raster splits), STE line width register; monochrome high resolution (640×400) on an SM124-type monitor |
 | **Sound** | YM2149 PSG (3 channels + noise + envelope), STE DMA sound with Microwire/LMC1992 volume and mixing |
 | **Blitter** | Full BLiTTER emulation on Mega ST and STE |
 | **Floppy** | WD1772 controller, drive A, `.ST`, `.MSA` and `.STX` (Pasti) images, also inside `.ZIP` archives. STX images run with real disk timing: copy-protection schemes that measure sector timing, fuzzy sectors or CRC errors work |
 | **Input** | IKBD keyboard/mouse/joystick protocol, host gamepad support |
+| **MIDI** | The ST's MIDI interface at its real 31250-baud pacing, bridged to your computer's MIDI ports or played through a built-in Roland MT-32 (see below) |
 | **Other** | MFP 68901 timers and interrupts, ACIA, machine snapshots (save states), built-in debugger with memory editor |
 
-Not (yet) emulated: high resolution monochrome monitor, STE hardware fine scrolling (registers exist but pixels don't shift), real STE joypads, MIDI, printer and serial ports.
+Not (yet) emulated: STE hardware fine scrolling (registers exist but pixels don't shift), real STE joypads, printer and serial ports.
 
 Some of the copy-protection tricks used by certain games are still not emulated, but with each new version, I’m improving compatibility.
 
@@ -75,14 +83,14 @@ Hard drive emulation is not available yet, but it will be one of my next goals.
 
 ### TOS ROM image
 
-ASE needs a TOS ROM image, which is **not included** (TOS is copyrighted by Atari). Configure its path the first time you run the emulator (see [Quick start](#user-content-3-quick-start)).
+ASE needs a TOS ROM image, which is **not included** (TOS is copyrighted by Atari). Configure its path the first time you run the emulator (see [Quick start](#3-quick-start)).
 
 | Model selected | Compatible TOS | ROM size |
 |----------------|---------------|----------|
 | Atari STF/FM, STF/FM + Blitter | TOS **1.00 – 1.04** | 192 KB |
 | Atari STE | TOS **1.06 – 2.06** | 256 KB |
 
-**EmuTOS** should work, but I have not tested it, and I cannot guarantee proper support for any version of **EmuTOS**, as the emulator focuses on compatibility with original software.
+**EmuTOS** as others custom ROMs should work, but I have not tested it, and I cannot guarantee proper support for any version of **EmuTOS**, as the emulator focuses on compatibility with original software.
 
 ### Installing on Windows
 
@@ -98,10 +106,12 @@ Unzip the release package anywhere and run `ASE.exe`. Nothing else is needed.
    |---|---|
    | Debian, Ubuntu, Raspberry Pi OS, Mint | `sudo apt install libsdl2-2.0-0` |
    | Fedora, RHEL | `sudo dnf install SDL2` |
-   | Arch, Manjaro | `sudo pacman -S sdl2` |
+   | Arch, Manjaro | `sudo pacman -S sdl2-compat` |
    | openSUSE | `sudo zypper install libSDL2-2_0-0` |
 
    ASE looks for `libSDL2.so`, `libSDL2-2.0.so.0` and `libSDL2-2.0.so`, in that order, so the plain runtime package (which only installs the versioned `libSDL2-2.0.so.0`) works. A copy of the library placed next to the executable wins over the system one, should you ever need to pin a specific version.
+
+   On Arch and derivatives the `sdl2` package no longer exists: `sdl2-compat` provides the same library by reimplementing SDL2 on top of SDL3. ASE runs on it, but if you hit an input or startup problem that a genuine SDL2 does not have, you can install `sdl2` from the AUR, or simply copy a real `libSDL2-2.0.so.0` next to the `ASE` executable and rename it `libSDL2.so` — that copy takes precedence.
 
 3. Run it:
 
@@ -111,7 +121,7 @@ Unzip the release package anywhere and run `ASE.exe`. Nothing else is needed.
 
 **If ASE exits at startup complaining about `moira.so`,** the file itself is normally present: the message means one of *its* dependencies could not be loaded. ASE prints the system's own explanation, which names the missing piece.
 
-**Graphics session** — the window is X11-based. Inside a Wayland session it runs through **XWayland**, which is installed by default on the usual desktops and needs no action from you. Only if you have forced `SDL_VIDEODRIVER=wayland` in your environment will ASE come up with no keyboard, mouse or gamepad at all: unset it, and ASE will select X11 by itself.
+**Graphics session** — the window is X11-based. Inside a Wayland session it runs through **XWayland**, which is installed by default on the usual desktops and needs no action from you. ASE selects the X11 video driver itself, and it does so even when `SDL_VIDEODRIVER` is set to something else in your environment — that value is ignored on purpose (a line on the console says so), because on any other driver SDL cannot read the keyboard, the mouse or the gamepad from an X11 window. What ASE cannot work around is XWayland being absent: install your distribution's `xorg-xwayland` package if the console reports that `DISPLAY` is not set.
 
 **Video previews in the library** are optional and use the system's **libVLC** (`sudo apt install vlc`, or your distribution's equivalent). Without it everything else still works and the screenshot is shown in place of the video.
 
@@ -164,7 +174,7 @@ The emulator binary is named `ASE` and lives inside the app bundle at:
 /Applications/ASE.app/Contents/MacOS/ASE
 ```
 
-You can launch it from Terminal to see the console output or to pass [command-line options](#user-content-12-command-line-options). If you copy the `ASE` binary somewhere else and macOS reports that it lacks execute permission, grant it with:
+You can launch it from Terminal to see the console output or to pass [command-line options](#12-command-line-options). If you copy the `ASE` binary somewhere else and macOS reports that it lacks execute permission, grant it with:
 
 ```bash
 chmod +x ASE
@@ -200,13 +210,10 @@ That's it! you are on an Atari ST.
 └───────────────────────────────────────────────┘
 ```
 
-- **File** — open/change/eject disk images, save/restore snapshots, open the [game library](#user-content-6-the-game-library) and configure it, quit.
-- **Emulation** — configuration dialog, debugger, machine reset.
-- **Help** — about box.
+- **File** — open/change/eject disk images, save/restore snapshots, open the [game library](#6-the-game-library) and configure it, quit.
+- **Emulation** — configuration dialog, the [MT-32 toolbox](#the-mt-32-toolbox), debugger, machine reset.
+- **Help** — the about box: the version you are running, links to the project's GitHub and YouTube pages, the **Check for updates** switch, and a notice when a newer release is waiting (click it to open its download page).
 - The **drive LED** on the right of the status bar lights up while the floppy is being accessed. Next to it, the **drive activity indicator** shows which drive, track and sector is being read (`A: T12 S05`). Since floppy loading is silent, this is how you tell a long loader from a crashed one: if the numbers keep changing, it is still loading; when the drive goes idle the indicator disappears with the LED after a couple of seconds.
-- At startup ASE checks GitHub for a newer release. If there is one, a window comes up with the new version number and its publication date, and two ways out: **Update**, which opens the download page in your browser — the emulator keeps running, so you can install it whenever it suits you — or **Continue**, which goes straight to the machine. The emulation stays frozen until you answer. The notice is also printed in the console.
-- That window carries the same **Check for updates** switch as the “About” box (**Help ▸ About**), so you can turn the check off without hunting for it in the menus.
-
 
 ## 5. Floppy disks
 
@@ -227,7 +234,7 @@ That's it! you are on an Atari ST.
 
 After inserting, ASE offers to **reboot**: answer *Yes* if you want to boot from the disk, *No* to keep the current session (e.g. swapping to disk 2 mid-game).
 
-**⚠️ Writes are not persistent.** Anything the emulated machine writes to a floppy (game saves, files saved from GEM) only modifies the **in-memory copy** of the disk; the image file on your PC is never touched. If you need to keep the state of a session, use a [snapshot](#user-content-9-snapshots-save-states).
+**⚠️ Writes are not persistent.** Anything the emulated machine writes to a floppy (game saves, files saved from GEM) only modifies the **in-memory copy** of the disk; the image file on your PC is never touched. If you need to keep the state of a session, use a [snapshot](#9-snapshots-save-states).
 
 ## 6. The game library
 
@@ -240,7 +247,7 @@ Open the browser with **File ▸ Library…**; set everything up with **File ▸
 **File ▸ Configure Library…** opens the library settings:
 
 - **Library folder** — the folder that holds your disk images (`.st`, `.msa`, `.stx`, `.zip`). ASE also stores the catalogue (`Library.json`) and the downloaded artwork (a `Media` sub-folder) here. Can also be set with `--library-dir`.
-- **ScreenScraper user / password** — your own free account at [screenscraper.fr](https://www.screenscraper.fr). Scraping needs one: the site meters how much each account may download per day. The password is stored *obfuscated* in the configuration file rather than in plain text — this is light protection, not real security, so don't reuse a sensitive password.
+- **ScreenScraper user / password** — your own free account at [screenscraper.fr](https://www.screenscraper.fr). Scraping needs one: the site meters how much each account may download per day. The password is stored *obfuscated* in the configuration file rather than in plain text, this is light protection, not real security, so don't reuse a sensitive password.
 - **Download media** — when on, the scraper also downloads box art, a title screen, a screenshot and a preview video for each game. Turn it off to fetch just the text metadata.
 - **VLC path** *(Windows only)* — the preview videos play through **VLC**. ASE does **not** bundle VLC (it is large); it reuses the copy already installed on your PC. Leave this empty to auto-detect a standard `C:\Program Files\VideoLAN\VLC` install, or point it at a custom location. Without VLC everything else still works — the screenshot is shown in place of the video. On macOS, ASE looks for `VLC.app` in *Applications* automatically; on Linux it uses the system's libVLC, so installing your distribution's `vlc` package is enough. That is why this field only appears on Windows.
 
@@ -298,6 +305,7 @@ A few things worth knowing:
 - **Move around** — hover with the mouse, or use the arrow keys to highlight a game.
 - **Details** — hover a game and click *Details…* (or press **Space**) for a card with the description, a screenshot and a looping gameplay video.
 - **Play** — **click** a game (or press **Enter** on the highlighted one, or use *Play* in the details card / right-click ▸ *Play*). The library closes, the disk is inserted and ASE offers to **reboot** — exactly as if you had used *Open disk image*.
+- **Its MT-32 instruments come with it.** If you have saved a [game profile](#saving-a-mapping-as-a-game-profile) for the title, the YM2149 voices are re-mapped to the module the moment it is inserted, before the reboot — so a game you have already tuned always sounds the way you left it.
 
 ## 7. Keyboard, mouse and joysticks
 
@@ -307,8 +315,8 @@ A few things worth knowing:
 |-----|--------|
 | **F12** | Capture / release the keyboard and mouse. While captured, the menu is hidden, the host cursor disappears and every key goes to the Atari |
 | **Middle mouse button** | Same as F12: click on the emulator screen to capture / release the keyboard and mouse |
-| **F11** | Save a machine [snapshot](#user-content-9-snapshots-save-states) to the snapshots directory |
-| **Shift+F11** | Save a PNG [screenshot](#user-content-10-screenshots) to the screenshots directory |
+| **F11** | Save a machine [snapshot](#9-snapshots-save-states) to the snapshots directory |
+| **Shift+F11** | Save a PNG [screenshot](#10-screenshots) to the screenshots directory |
 | **F10** | Step one instruction (inside the debugger) |
 
 ### Keyboard
@@ -325,7 +333,9 @@ Keys map to their Atari ST equivalents (letters follow the physical position, so
 
 ### Mouse
 
-Move the host mouse while input is captured (**F12** or **middle mouse button**). Left/right buttons map to the ST mouse buttons. Adjust **mouse sensitivity** in the Configuration dialog (or `--mouse-sensitivity=N`).
+Move the host mouse while input is captured (**F12** or **middle mouse button**). Left/right buttons map to the ST mouse buttons.
+
+**Pointer speed** — how far the ST pointer travels for the same movement of your mouse, on the *Joystick* tab of the Configuration dialog. It is shown as a multiplier of the default: `×1.0` is what ASE ships with, values above it make the pointer faster and values below it slower. On the command line the same setting is a *divisor* instead (`--mouse-sensitivity=N`, and `MouseSensitivity` in the configuration file), so there a **higher** number means a **slower** pointer: `2` is the default `×1.0`, `1` is `×2.0` and `4` is `×0.5`.
 
 ### Joystick on the numeric keypad
 
@@ -348,7 +358,7 @@ Any SDL-compatible game controller is detected automatically, including hot-plug
 
 ## 8. Configuration
 
-**Emulation ▸ Configuration** has four tabs:
+**Emulation ▸ Configuration** has five tabs:
 
 ### Setup
 
@@ -376,9 +386,15 @@ If you’re not into the whole CRT emulation thing — or the GPU is struggling 
 
 The slider values are remembered while the switch is on (they are simply greyed out), so turning it back off restores your CRT look. The setting can also be passed on the command line as `--no-effects` and lives in the configuration file as `DisableCrtEffects`.
 
+#### Monochrome monitor
+
+The two **Monitor** cards at the top of the tab pick the display plugged into the machine: **Colour · SC1224 / TV** or **Monochrome · SM124**, the latter emulating an SM124-type high-resolution monitor. On boot the machine detects it exactly as real hardware does (through the MFP monochrome-detect line) and TOS comes up in **high resolution: 640×400, black and white, ~71 Hz** — the crisp mode used by GEM applications, DTP and programming tools. A colour monitor gives you the usual low/medium resolution games and demos.
+
+Because the whole video system is different (resolution, refresh rate, image size), **changing the monitor type needs a reset**: when you press **OK** after changing it, ASE asks to confirm and reboots the machine. High resolution is always drawn with the plain shader: the CRT effects are bypassed and their controls disappear from the tab while a monochrome monitor is selected — your slider values are kept untouched and come back when you pick a colour monitor again. There are no borders either, so the *Show borders* option has no effect there. The setting can also be passed on the command line as `--monochrome` and lives in the configuration file as `MonochromeMonitor`.
+
 ### Joystick
 
-Mouse sensitivity, the keyboard-joystick summary and the gamepad button mapping described above.
+Mouse pointer speed, the keyboard-joystick summary and the gamepad button mapping described above.
 
 ### Directories
 
@@ -393,13 +409,80 @@ Default folders used by the emulator:
 
 Leave the screenshots/snapshots fields empty to go back to the defaults. The first two can also be set from the command line (`--screenshots-dir`, `--snapshots-dir`).
 
+### MIDI
+
+What the ST's MIDI sockets are plugged into - see [MIDI and the Roland MT-32](#midi-and-the-roland-mt-32) for the full picture:
+
+- **Emulation** — *Not emulated*, *System managed MIDI* or *Built-in Roland MT-32 emulation*.
+- **MIDI IN / MIDI OUT** (system mode) — the ports your operating system publishes. They are remembered **by name**, so an unplugged device keeps its setting (shown as *(not connected)*) instead of silently switching to another port, and the lists refresh every time you return to this mode.
+- **MT32 ROMS** (built-in MT-32) — the folder holding the Roland control and PCM ROM images.
+- **Volume** (built-in MT-32) — how loud the emulated module sits in the mix, in percent: the volume knob the real Roland had on its front panel. The MT-32 puts out a lower line level than the ST's own sound, so it starts boosted (200%) rather than at 100%; set it wherever the balance sounds right to you.
+
+Changing the emulation mode or the ROM folder needs a machine reset; pressing **OK** asks for confirmation and reboots.
+
+### MIDI and the Roland MT-32
+
+Every Atari ST came with MIDI ports, and a good number of games and demos were composed for the **Roland MT-32** (and its CM-32L / LAPC-I relatives) plugged into them — not to mention the sequencers (Cubase, Notator, Pro 24…) that made the ST the studio computer of its era. ASE emulates the ST's MIDI interface (the second ACIA, at its real 31250-baud pacing) and lets you choose, on the [MIDI tab](#midi) of the Configuration window.
+
+The **Built-in Roland MT-32 emulation** needs — no cables, no extra software: ASE embeds the module and mixes its output with the ST's own sound. Select MT-32 music in your game and it plays as composed, instead of falling back to the YM2149.
+
+The synthesis of the built-in module is provided by **[Munt](https://github.com/munt/munt)**'s `libmt32emu` (LGPL v2.1 or later), the MT-32 emulation library. It comes **bundled with ASE** on Windows, macOS and Linux — unlike SDL2 on Linux, there is nothing for you to install.
+
+What is *not* shipped are the **MT-32 ROM images**: exactly like TOS, they are copyrighted (by Roland here) and you will have to supply your own control and PCM ROMs. Put them together in a folder and point the MIDI tab at it — their file names do not matter, ASE identifies each image by its contents, and split ROM halves (`_l`/`_h`) are merged automatically.
+
+What the MIDI port is wired to is decided when the machine powers on — MT-32 titles probe and initialise the module while loading — so changing the mode (or the ROM folder) reboots the machine; ASE asks for confirmation. Everything can also be set from the [command line](#12-command-line-options): `--midi`, `--midi-in`, `--midi-out`, `--mt32-roms`.
+
+The built-in module also has a front panel of its own — its volume knob and its LCD, in a small window you can leave open beside the emulator: see [The MT-32 toolbox](#the-mt-32-toolbox). And it can do something no real MT-32 ever could: **replace the YM2149's voices in real time**, giving an MT-32 soundtrack to games that never supported MIDI — the toolbox section explains how, and how to keep the instruments you choose as a [profile for that game](#saving-a-mapping-as-a-game-profile).
+
+### The MT-32 toolbox
+
+**Emulation ▸ MT32 Toolbox** opens a small panel with the two things the real module wore on its front — its **volume knob** and its **LCD** — plus two no real MT-32 ever had: the power to **steal the ST's own sound chip**, and a memory for the instruments each of your games should be played with.
+
+- **The knob**: Press the left mouse button on it and drag **left to lower, right to raise**; Pointing straight up is the 200% default, fully anticlockwise mutes the module and fully clockwise is the 400% ceiling. It drives the same setting as the *Volume* slider on the [MIDI tab](#midi) — move one and the other follows — and it applies live, so you can balance the module against the ST's own sound with the music playing.
+- **The LCD** mirrors what the emulated module is displaying at that moment, exactly as the real front panel would: the greeting when it powers up, and the messages games, demos and sequencers push to it as they play. While you are turning the knob the display shows the volume instead, and hands itself back to the module as soon as you release the button. It is also where the window answers you: press the save button below and the display reads *Profile saved* for a moment before the module takes it back.
+- **The 💾 button** in the title strip saves the instruments you have picked as the loaded game's own **profile**, so they come back by themselves next time you launch it. It only appears while the disk in the drive came from the [game library](#6-the-game-library) — see [Saving a mapping as a game profile](#saving-a-mapping-as-a-game-profile) below.
+
+The window is **not modal** and does **not** pause the machine — unlike the rest of ASE's windows, it is only worth anything while something is playing, so leave it open next to the emulator. It can only be open once: the menu entry is greyed out while it is up and comes back when you close it. Its position is remembered between sessions.
+
+If the LCD reads **MT-32 not running**, there is no module behind it: check that the MIDI tab is set to *Built-in Roland MT-32 emulation* and that the ROM folder holds a complete set — the console says exactly what is missing. Remember the MIDI mode is applied at power-on, so reset after changing it.
+
+#### Replacing YM2149 voices with MT-32 instruments
+
+The **YM #1 / #2 / #3** lists give the games that were never written for MIDI an MT-32 soundtrack of your own making. Each list is one of the YM2149's three voices; pick an instrument and, **live, while the music plays**, that voice stops sounding on the PSG and is played by the MT-32 instead — ASE reads the note the game programmed into the sound chip and sends it to the module in real time. Leave a list on **Not mapped** (the default) and that voice stays pure YM. Mix as you like: bass on the module, leads on the chip, or the full trio.
+
+A few things happen automatically, so the substitution only takes what it can play faithfully:
+
+- **Attack noise disappears, real noise stays.** Many tunes open every note with a tiny noise burst as its "pluck". On a mapped voice that burst never sounds: the module's own attack takes its place (and repeated notes of the same pitch are re-struck instead of merging into one). Only noise that *lasts* — explosions, sea, wind, engine drones — is treated as a real sound and handed back to the YM, or to the drums, below.
+- **Digitized sound is never substituted.** Sampled drums and speech (digidrums, SID-voice effects) are the CPU writing the chip hundreds of times a second; ASE recognises the pattern and steps aside, and the voice returns to the module when the melody comes back.
+- **Arpeggios become real chords.** The YM's signature trick — cycling the notes of a chord very fast to fake polyphony on three voices — would reach the MT-32 as a strange trill. ASE detects the pattern and holds the **actual chord** on the module instead, which is polyphonic and doesn't need the trick. Chip music arranged for an orchestra, so to speak.
+- **Fades follow.** The YM tune's volume envelopes ride along to the module, so notes swell and die as the composer wrote them.
+
+The **Noise ▸ Map to MT-32 drums** switch does the same for percussion: whenever a voice fires its noise generator, the module's **rhythm section** plays a hit instead (the drum chosen tracks the noise pitch, so a tune's kick and snare come out as different drums). It works with or without the melodic lists, and the same automatic exclusions apply.
+
+The mapping needs the **built-in MT-32** selected on the [MIDI tab](#midi) — for a game with no MIDI support of its own that changes nothing else, the module simply sits there waiting. Mappings apply on the spot and are kept while the toolbox is closed, but they are a live mixing-desk setting rather than configuration: when ASE exits they are gone, unless you save them for the game (next section).
+
+Expect it to shine on games with clean melodic soundtracks, and to sound odd on heavily effect-driven ones — buzzer basses, wild pitch slides and vibrato are quantized to the nearest semitone. Experimenting is the point: it costs one combo box to try.
+
+#### Saving a mapping as a game profile
+
+Finding the three instruments that suit a tune takes a while, and there is no reason to do it twice. The **💾 button** at the top of the toolbox stores the mapping showing in the panel — the three voices *and* the drums switch — as the **profile of the game currently in the drive**, and from then on ASE sets it up on its own every time you launch that game.
+
+- **It only appears for games launched from the [library](#6-the-game-library).** The profile is written into the game's entry in the library catalogue (`Library.json`, in the library folder), so a disk opened with *Open disk image*, dropped on the window or loaded from the command line has nowhere to keep it and the button stays hidden.
+- **What you hear is what gets saved.** Press it whenever the mix sounds right — the machine keeps running, nothing is interrupted.
+- **The LCD confirms it** with *Profile saved*. If it reads *Save failed* instead, the console says why: the usual reasons are that the library folder is no longer where the settings point, or that the game has since been dropped from the catalogue (re-scan and it comes back).
+- **Saving an empty mapping removes the profile.** Set the three lists back to *Not mapped*, turn the drums off, press save, and the game goes back to plain YM2149 sound.
+
+Launching a game from the library then applies its profile **before** the reboot prompt, so the module comes up already holding the right instruments and the game's very first notes are in place. A game with **no** profile clears the mapping instead of inheriting the previous one — otherwise the harpsichord you chose for one title would follow you into the next. Ejecting the disk does the same.
+
+Profiles only mean something when the [MIDI tab](#midi) is set to the built-in MT-32; in any other mode they are simply ignored, and saved profiles stay in the catalogue waiting for the day you switch back. And since they travel inside `Library.json` as plain instrument **names**, they survive being read — and edited — by hand.
+
 ## 9. Snapshots (save states)
 
 A snapshot is a **complete photograph of the running machine**: CPU registers, RAM, TOS ROM, and the internal state of every chip (video, sound, timers, keyboard, floppy controller, blitter…). Restoring one puts the machine back at that exact instant — including which ST model and how much memory it had, no matter what is currently configured.
 
 **Saving:** three ways:
 
-- Press **F11** at any moment — no questions asked: the state is written to a timestamped `.snap` file in the snapshots directory (see [Configuration ▸ Directories](#user-content-8-configuration)). The emulation pauses for the instant it takes to write the file.
+- Press **F11** at any moment — no questions asked: the state is written to a timestamped `.snap` file in the snapshots directory (see [Configuration ▸ Directories](#8-configuration)). The emulation pauses for the instant it takes to write the file.
 - **File ▸ Save snapshot** in the main window — same as F11.
 - **Emulation ▸ Debug ▸ Memory tab ▸ Save snapshot…** — lets you pick the file name and location, e.g. to snapshot a precise instruction while stepping.
 
@@ -434,7 +517,7 @@ Press **Shift+F11** to save the current picture as a **PNG** file, named with a 
 - **Go** — type a hexadecimal address (with or without `$`) to disassemble anywhere.
 - **Registers** — every register (PC, SP, A0–A6, D0–D7) is editable: type a hex value and press Enter. Editing PC correctly refills the CPU prefetch queue.
 - **SR flags** — checkboxes for T, S, the interrupt mask and X/N/Z/V/C.
-- **Breakpoint / Run until breakpoint / Clear breakpoints** — see [Breakpoints](#user-content-breakpoints) below.
+- **Breakpoint / Run until breakpoint / Clear breakpoints** — see [Breakpoints](#breakpoints) below.
 
 ### Breakpoints
 
@@ -465,7 +548,7 @@ A full hex editor over the ST address space (RAM, ROM and hardware registers):
 
 Only **RAM is writable**; ROM and the I/O area are read-only in the editor (and reads never trigger hardware side effects, so it is always safe to browse). The status line shows the address and value under the cursor.
 
-**Save snapshot…** lives on this tab — see [Snapshots](#user-content-9-snapshots-save-states).
+**Save snapshot…** lives on this tab — see [Snapshots](#9-snapshots-save-states).
 
 ## 12. Command-line options
 
@@ -490,8 +573,8 @@ Options written `[=true|false]` also work bare, in which case they mean *true* (
 | Option | Description |
 |--------|-------------|
 | `--floppy=<path>` | Start with a disk image (`.st`/`.msa`/`.stx`/`.zip`) in drive A |
-| `--snapshot=<path>` | Restore a machine [snapshot](#user-content-9-snapshots-save-states) (`.snap`) on startup |
-| `--library-dir=<path>` | Folder of the [game library](#user-content-6-the-game-library) (disk images + `Library.json`) |
+| `--snapshot=<path>` | Restore a machine [snapshot](#9-snapshots-save-states) (`.snap`) on startup |
+| `--library-dir=<path>` | Folder of the [game library](#6-the-game-library) (disk images + `Library.json`) |
 | `--snapshots-dir=<path>` | Where **F11** saves machine snapshots |
 | `--screenshots-dir=<path>` | Where **Shift+F11** saves PNG screenshots |
 
@@ -499,8 +582,19 @@ Options written `[=true|false]` also work bare, in which case they mean *true* (
 
 | Option | Description |
 |--------|-------------|
-| `--no-effects[=true\|false]` | Bypass the [CRT shader](#user-content-display) and draw with a plain one — faster on weak GPUs |
-| `--mouse-sensitivity=N` | Mouse sensitivity, e.g. `2.5` (default: `2`) |
+| `--monochrome[=true\|false]` | Emulate a monochrome (SM124-type) monitor: 640×400 high resolution. Also `--mono` |
+| `--no-effects[=true\|false]` | Bypass the [CRT shader](#display) and draw with a plain one — faster on weak GPUs |
+| `--mouse-sensitivity=N` | [Mouse movement divisor](#mouse): higher is slower, e.g. `2.5` (default: `2`) |
+
+**MIDI**
+
+| Option | Description |
+|--------|-------------|
+| `--midi=<mode>` | [MIDI emulation](#midi-and-the-roland-mt-32): `none`, `system` or `mt32` |
+| `--midi-in=<name>` | Host MIDI input port, by name, for system mode. Names carry spaces, so quote them: `--midi-in="USB MIDI"` |
+| `--midi-out=<name>` | Host MIDI output port, by name, for system mode |
+| `--mt32-roms=<path>` | Folder with the Roland MT-32 ROM images, for mt32 mode |
+| `--mt32-volume=N` | Built-in MT-32 level in percent, `0`–`400` (default: `200`) |
 
 **Timing (advanced)**
 
@@ -515,13 +609,13 @@ Options written `[=true|false]` also work bare, in which case they mean *true* (
 | Option | Description |
 |--------|-------------|
 | `--debug[=level]` | Console verbosity: `none`, `quiet`, `information`, `full` (bare `--debug` = full) |
-| `--profile[=N]` | Print a [per-frame timing breakdown](#user-content-121-measuring-performance---profile) every N frames (default: 50) |
+| `--profile[=N]` | Print a [per-frame timing breakdown](#121-measuring-performance---profile) every N frames (default: 50) |
 | `--help`, `-h` | Show the options summary and exit |
 
 Worth knowing:
 
 - **Arguments are applied in the order you write them**, and `--altconfig` replaces the *whole* configuration loaded so far. Put it first: anything set before it is lost.
-- Command-line values override the [configuration file](#user-content-13-the-configuration-file) **for that session only**. They end up written to disk only if you save settings from one of the emulator's dialogs while it is running.
+- Command-line values override the [configuration file](#13-the-configuration-file) **for that session only**. They end up written to disk only if you save settings from one of the emulator's dialogs while it is running.
 - `--snapshot` is a launch-only argument and is never persisted.
 
 ### 12.1 Measuring performance (`--profile`)
@@ -554,11 +648,11 @@ Reading it:
   presentation. Note that 50 Hz emulation on a 60 Hz screen judders by construction, however much
   headroom there is.
 - **`cpu` takes most of `work` and there is nothing left** — this is the one knob with real reach:
-  `CpuSyncSliceCycles` in the [configuration file](#user-content-13-the-configuration-file). Raising it from the
+  `CpuSyncSliceCycles` in the [configuration file](#13-the-configuration-file). Raising it from the
   default `4` to `16` cut `cpu` by about 15% on my machine, and `64` by about 30%. The cost is
   coarser timer interrupts, so start at `16` and go back to `4` if a demo or game that depends on
   fine timing misbehaves.
-- **`GL` frame rate well below the rest** — the [CRT effects](#user-content-8-configuration) are too much for
+- **`GL` frame rate well below the rest** — the [CRT effects](#8-configuration) are too much for
   the GPU. The cheapest fix is the **Disable all effects** switch (or `--no-effects`), which
   bypasses the shader entirely; turning individual sliders down helps far less, since the shader
   runs whole regardless of the values. The GPU works asynchronously, so an expensive shader shows
@@ -582,17 +676,30 @@ Everything in the Configuration dialog is stored there, plus a few options that 
 | Key | Default | Meaning |
 |-----|---------|---------|
 | `MaxSpeed` | `false` | Uncapped emulation speed |
-| `ShowBorders` | `true` | Show the screen borders (overscan area) around the 320×200 display. Set to `false` to crop to the classic picture |
+| `ShowBorders` | `true` | Show the screen borders (overscan area) around the 320×200 display. Set to `false` to crop to the classic picture (colour monitor only) |
+| `MonochromeMonitor` | `false` | Emulate an SM124-type monochrome monitor (640×400 high resolution) instead of a colour one. Same as the *Monitor* cards on the Video tab and `--monochrome`. Changing it reboots the machine |
 | `DisableCrtEffects` | `false` | Bypass the CRT shader (plain blit). Same as the *Disable all effects* switch and `--no-effects` |
 | `CycleExactBus` | `true` | Cycle-exact memory wait states. Needed by demos and games with cycle-counted raster code (e.g. Spectrum 512 pictures); costs a little performance |
 | `CpuSyncSliceCycles` | `4` | CPU/peripheral interleave granularity in cycles. `4` = maximum compatibility, higher = faster but coarser timers (`16` ≈ 15% less CPU time, `64` ≈ 30%). The first thing to try on a slow host |
 | `SampleRate` | `44100` | Audio output sample rate |
+| `Mt32Volume` | `200` | Level of the built-in MT-32 in the mix, in percent. Same as the *Volume* slider on the MIDI tab, the knob in the [MT-32 toolbox](#the-mt-32-toolbox) and `--mt32-volume` |
 | `KeyJoy1Up/Down/Left/Right/Fire` | numpad 8/5/4/6/0 | SDL scancodes for the keyboard joystick |
 | `DebugMode` | `none` | Console verbosity (same values as `--debug`) |
 
 The file is plain JSON — edit it with the emulator closed, or use `--altconfig` to keep several machine setups side by side (e.g. one for ST games, one for STE demos).
 
 ⚠️ **Saving settings always writes the default `config.json`**, even in a session started with `--altconfig`: the alternative file is read, never written. To change one of those setups, edit its file directly.
+
+### Window positions and sizes
+
+Where you leave the windows is **not** treated as configuration: it goes to its own `windows.json`, next to `config.json`, so it never travels with a settings file you copy to another machine or send along with a bug report. `--altconfig` does not affect it either.
+
+| Window | What is remembered |
+|--------|--------------------|
+| Main window | Position, size and whether it was maximized |
+| [MT-32 toolbox](#the-mt-32-toolbox) | Position (its size is fixed) |
+
+Both are put back when the window opens. A remembered position that would no longer land on any connected screen is ignored: unplug the monitor a window was left on and it simply opens at its default place instead of somewhere you cannot reach it. A window closed while maximized comes back maximized, and keeps the size it had before, so un-maximizing gives you your window back. Delete the file to forget everything — ASE writes it again the next time a window closes.
 
 ## 14. Troubleshooting
 
@@ -606,7 +713,11 @@ The file is plain JSON — edit it with the emulator closed, or use `--altconfig
 
 **A game/demo shows glitched rasters or drifting colour bars** — make sure `CycleExactBus` is on (it is by default) and `CpuSyncSliceCycles` is `4`.
 
-**I saved a game to disk but the file is gone next session** — floppy writes are never written back to the image file. Save a [snapshot](#user-content-9-snapshots-save-states) instead.
+**The MT-32 music is too quiet (or too loud) next to the ST's own sound** — use the **Volume** slider on the [MIDI tab](#midi), or the knob in the [MT-32 toolbox](#the-mt-32-toolbox) if you would rather keep it at hand while you play. Both work live, so you can balance the module against the music as it plays.
+
+**An MT-32 game selects MIDI music but only the YM (or nothing) plays** — check the console output at startup. With the built-in module you should see a `MT-32: Munt … ready` line naming the control and PCM ROMs; a `MIDI: MT-32 emulation disabled — …` line instead tells you exactly what is wrong (usually the ROM folder: it must contain a complete set, control + PCM). Remember the MIDI mode is applied at power-on, so reset after changing it — and that many games only probe for the module at boot.
+
+**I saved a game to disk but the file is gone next session** — floppy writes are never written back to the image file. Save a [snapshot](#9-snapshots-save-states) instead.
 
 **"Could not restore snapshot"** — the `.snap` file is corrupt or from an incompatible version. If the snapshot references disk images that were moved, the machine state still restores, but re-insert the disk manually before it is accessed.
 
@@ -614,11 +725,13 @@ The file is plain JSON — edit it with the emulator closed, or use `--altconfig
 
 **The screen has been black for a while — is it still loading?** — watch the status bar: while the floppy is being read, the drive LED is lit and the activity indicator next to it (`A: T12 S05`) keeps changing track/sector. If it stops changing and the LED goes off, the program is no longer reading the disk.
 
-**On macOS: “ASE is damaged and can’t be opened”, or “Apple could not verify…”** — the app has no Apple developer signature, so macOS quarantines it on download. Authorize it once as described in [Installing on macOS](#user-content-installing-on-macos), or remove the quarantine attribute with `xattr -dr com.apple.quarantine /Applications/ASE.app`.
+**On macOS: “ASE is damaged and can’t be opened”, or “Apple could not verify…”** — the app has no Apple developer signature, so macOS quarantines it on download. Authorize it once as described in [Installing on macOS](#installing-on-macos), or remove the quarantine attribute with `xattr -dr com.apple.quarantine /Applications/ASE.app`.
 
-**On Linux ASE exits saying `SDL2` (or `libSDL2.so`) was not found** — SDL2 is not bundled on Linux. Install your distribution's runtime package (`libsdl2-2.0-0`, `SDL2`, `sdl2`…), see [Installing on Linux](#user-content-installing-on-linux).
+**On Linux ASE exits saying `SDL2` (or `libSDL2.so`) was not found** — SDL2 is not bundled on Linux. Install your distribution's runtime package (`libsdl2-2.0-0`, `SDL2`, `sdl2`…), see [Installing on Linux](#installing-on-linux).
 
-**On Linux nothing responds — no keyboard, no mouse, no gamepad** — ASE needs the X11 video driver (through XWayland inside a Wayland session). Check that you have not forced `SDL_VIDEODRIVER=wayland` in your environment: an explicit value always wins over the one ASE selects.
+**On Linux nothing responds — no keyboard, no mouse, no gamepad** — ASE needs the X11 video driver (through XWayland inside a Wayland session). The startup line `SDL … — video driver x11` tells you which one was picked; anything other than `x11` there is the cause, and it means no X server was reachable when ASE started.
+
+**On Linux ASE dies at startup with a segmentation fault, right after printing the config file line** — versions up to 1.9 crashed there when SDL ended up on the Wayland video driver, which happens on a Wayland session whose SDL2 is `sdl2-compat` (Arch and derivatives) or when `SDL_VIDEODRIVER` is exported in the environment. Update to a newer release, where the X11 driver is pinned; on 1.9 the workaround is to launch it with `SDL_VIDEODRIVER=x11 ./ASE`.
 
 **On macOS the file dialogs show every file type** — this is intentional: macOS refuses to enable files whose extension has no registered type (`.st`, `.msa`, `.stx`, `.snap` would show up greyed out and unselectable if filtered), so ASE disables the extension filter there. Just pick the right file.
 
