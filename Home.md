@@ -21,20 +21,26 @@
     - [Installing on macOS](#installing-on-macos)
   - [3. Quick start](#3-quick-start)
   - [4. The main window](#4-the-main-window)
+    - [Full screen](#full-screen)
   - [5. Floppy disks](#5-floppy-disks)
-  - [6. The game library](#6-the-game-library)
+  - [6. Hard disks](#6-hard-disks)
+    - [ACSI hard disk image](#acsi-hard-disk-image)
+    - [GEMDOS drive: a folder of your PC](#gemdos-drive-a-folder-of-your-pc)
+    - [Using both at once](#using-both-at-once)
+  - [7. The game library](#7-the-game-library)
     - [Setting it up](#setting-it-up)
     - [Scraping (downloading metadata \& artwork)](#scraping-downloading-metadata--artwork)
     - [Recognised menu-disk names](#recognised-menu-disk-names)
     - [Browsing and launching](#browsing-and-launching)
-  - [7. Keyboard, mouse and joysticks](#7-keyboard-mouse-and-joysticks)
+  - [8. Keyboard, mouse and joysticks](#8-keyboard-mouse-and-joysticks)
     - [Input capture](#input-capture)
     - [Keyboard](#keyboard)
     - [Mouse](#mouse)
     - [Joystick on the numeric keypad](#joystick-on-the-numeric-keypad)
     - [Gamepads](#gamepads)
-  - [8. Configuration](#8-configuration)
+  - [9. Configuration](#9-configuration)
     - [Setup](#setup)
+    - [Hard disk](#hard-disk)
     - [Display](#display)
       - [Monochrome monitor](#monochrome-monitor)
     - [Joystick](#joystick)
@@ -44,17 +50,17 @@
     - [The MT-32 toolbox](#the-mt-32-toolbox)
       - [Replacing YM2149 voices with MT-32 instruments](#replacing-ym2149-voices-with-mt-32-instruments)
       - [Saving a mapping as a game profile](#saving-a-mapping-as-a-game-profile)
-  - [9. Snapshots (save states)](#9-snapshots-save-states)
-  - [10. Screenshots](#10-screenshots)
-  - [11. The debugger](#11-the-debugger)
+  - [10. Snapshots (save states)](#10-snapshots-save-states)
+  - [11. Screenshots](#11-screenshots)
+  - [12. The debugger](#12-the-debugger)
     - [CPU tab](#cpu-tab)
     - [Breakpoints](#breakpoints)
     - [Memory tab](#memory-tab)
-  - [12. Command-line options](#12-command-line-options)
-    - [12.1 Measuring performance (`--profile`)](#121-measuring-performance---profile)
-  - [13. The configuration file](#13-the-configuration-file)
+  - [13. Command-line options](#13-command-line-options)
+    - [13.1 Measuring performance (`--profile`)](#131-measuring-performance---profile)
+  - [14. The configuration file](#14-the-configuration-file)
     - [Window positions and sizes](#window-positions-and-sizes)
-  - [14. Troubleshooting](#14-troubleshooting)
+  - [15. Troubleshooting](#15-troubleshooting)
 
 ---
 
@@ -69,15 +75,13 @@
 | **Sound** | YM2149 PSG (3 channels + noise + envelope), STE DMA sound with Microwire/LMC1992 volume and mixing |
 | **Blitter** | Full BLiTTER emulation on Mega ST and STE |
 | **Floppy** | WD1772 controller, drive A, `.ST`, `.MSA` and `.STX` (Pasti) images, also inside `.ZIP` archives. STX images run with real disk timing: copy-protection schemes that measure sector timing, fuzzy sectors or CRC errors work |
+| **Hard disk** | ACSI bus and DMA, with a raw disk image as unit 0 — bootable, and the driver lives on the image as on real hardware. Plus a GEMDOS drive that mounts a folder of your PC (see [Hard disks](#6-hard-disks)) |
 | **Input** | IKBD keyboard/mouse/joystick protocol, host gamepad support |
 | **MIDI** | The ST's MIDI interface at its real 31250-baud pacing, bridged to your computer's MIDI ports or played through a built-in Roland MT-32 (see below) |
 | **Other** | MFP 68901 timers and interrupts, ACIA, machine snapshots (save states), built-in debugger with memory editor |
+| **STE** | Most of the Atari STE hardware is implemented, such as stereo DMA sound, hardware horizontal and vertical scrolling, 4096 colors, etc. |
 
-Not (yet) emulated: STE hardware fine scrolling (registers exist but pixels don't shift), real STE joypads, printer and serial ports.
-
-Some of the copy-protection tricks used by certain games are still not emulated, but with each new version, I’m improving compatibility.
-
-Hard drive emulation is not available yet, but it will be one of my next goals.
+A small portion of the copy-protection tricks used by certain games are still not emulated, but with each new version, I’m improving compatibility.
 
 ## 2. Requirements and installation
 
@@ -174,7 +178,7 @@ The emulator binary is named `ASE` and lives inside the app bundle at:
 /Applications/ASE.app/Contents/MacOS/ASE
 ```
 
-You can launch it from Terminal to see the console output or to pass [command-line options](#12-command-line-options). If you copy the `ASE` binary somewhere else and macOS reports that it lacks execute permission, grant it with:
+You can launch it from Terminal to see the console output or to pass [command-line options](#13-command-line-options). If you copy the `ASE` binary somewhere else and macOS reports that it lacks execute permission, grant it with:
 
 ```bash
 chmod +x ASE
@@ -206,14 +210,26 @@ That's it! you are on an Atari ST.
 │                emulated screen                │
 │                                               │
 ├───────────────────────────────────────────────┤
-│ status messages               A: T12 S05 [led]│  ← status bar + drive activity
+│ status messages      A: T12 S05 [led] HDD [led]│  ← status bar + drive activity
 └───────────────────────────────────────────────┘
 ```
 
-- **File** — open/change/eject disk images, save/restore snapshots, open the [game library](#6-the-game-library) and configure it, quit.
+- **File** — open/change/eject disk images, save/restore snapshots, open the [game library](#7-the-game-library) and configure it, quit.
 - **Emulation** — configuration dialog, the [MT-32 toolbox](#the-mt-32-toolbox), debugger, machine reset.
 - **Help** — the about box: the version you are running, links to the project's GitHub and YouTube pages, the **Check for updates** switch, and a notice when a newer release is waiting (click it to open its download page).
-- The **drive LED** on the right of the status bar lights up while the floppy is being accessed. Next to it, the **drive activity indicator** shows which drive, track and sector is being read (`A: T12 S05`). Since floppy loading is silent, this is how you tell a long loader from a crashed one: if the numbers keep changing, it is still loading; when the drive goes idle the indicator disappears with the LED after a couple of seconds.
+- The **drive LED** (amber) on the right of the status bar lights up while the floppy is being accessed. Next to it, the **drive activity indicator** shows which drive, track and sector is being read (`A: T12 S05`). Since floppy loading is silent, this is how you tell a long loader from a crashed one: if the numbers keep changing, it is still loading; when the drive goes idle the indicator disappears with the LED after a couple of seconds.
+- The **HDD LED** (green) does the same for the [hard disk](#6-hard-disks), and covers both kinds: commands sent to an ACSI image and file calls served from a GEMDOS folder. It flickers with each access and goes out about a fifth of a second after the last one, so it reads like the light on a real drive.
+
+### Full screen
+
+**Alt+Enter** — or **Emulation ▸ Toggle full screen** — makes ASE take over the whole screen: no title bar, no window frame, no taskbar. It is still the very same window, so the menu, the status bar and every dialog behave exactly as they do in a window: you can open the [library](#7-the-game-library), change a disk or edit the configuration without leaving full screen.
+
+- The **status bar stays**, with its drive lights and messages.
+- The **menu bar folds away while input is captured** (**F12** or the **middle mouse button**) and comes back the moment you release it — the same key that gives you the mouse cursor back.
+- The picture **keeps its aspect ratio**: on a screen wider than the Atari's, black bars fill the sides instead of the image being stretched.
+- ASE also **keeps the screen saver away** while full screen, and asks the system for a slightly higher priority. On Linux and macOS raising the priority needs privileges the emulator does not have, so it is skipped there with a note on the console — launch ASE with `nice -n -5` if you want it.
+
+Full screen is remembered between sessions, and `--fullscreen` starts there directly.
 
 ## 5. Floppy disks
 
@@ -234,9 +250,52 @@ That's it! you are on an Atari ST.
 
 After inserting, ASE offers to **reboot**: answer *Yes* if you want to boot from the disk, *No* to keep the current session (e.g. swapping to disk 2 mid-game).
 
-**⚠️ Writes are not persistent.** Anything the emulated machine writes to a floppy (game saves, files saved from GEM) only modifies the **in-memory copy** of the disk; the image file on your PC is never touched. If you need to keep the state of a session, use a [snapshot](#9-snapshots-save-states).
+**⚠️ Writes are not persistent.** Anything the emulated machine writes to a floppy (game saves, files saved from GEM) only modifies the **in-memory copy** of the disk; the image file on your PC is never touched. If you need to keep the state of a session, use a [snapshot](#10-snapshots-save-states).
 
-## 6. The game library
+## 6. Hard disks
+
+ASE can give the emulated machine a hard disk in two different ways, on the **Hard disk** tab of the Configuration window. They are independent — you may enable either, or both — and, since disks are attached when the machine powers on, changing anything here reboots the ST.
+
+| | ACSI image | GEMDOS drive |
+|---|---|---|
+| What it is | A file that contains a whole disk, sector by sector | A folder of your PC |
+| How it works | The ACSI bus and its DMA are emulated; the ST talks to a real controller | GEMDOS file calls are served by ASE from the host folder |
+| Needs a driver | **Yes**, and it lives inside the image | No |
+| Bootable | **Yes** | No |
+| Writes | Saved into the image file | Saved into the folder, as ordinary files |
+| Best for | Games and programs installed on a hard disk, anything that needs a real driver | Moving files between your PC and the ST |
+
+### ACSI hard disk image
+
+This is a full emulation of the Atari's hard disk interface: the disk is a **raw image** (a plain dump of its sectors, so the file size is always a multiple of 512 bytes), attached to the ACSI bus as unit 0, and the ST reaches it through the same DMA chip the floppy drive uses.
+
+Because the hardware is what is being emulated, the **hard disk driver has to be on the image**, exactly as on a real machine — AHDI, ICD, HDDRIVER, or whatever the image was prepared with. That is precisely what makes this mode the one to use for hard-disk adaptations of games (the ones by **PPutnik**, for example) which expect a complete driver to be present before they will start.
+
+Tick **Enable ACSI image**, point it at the file, press *OK* and let ASE reboot. During boot TOS reads the image's boot sector, the driver installs itself and the partitions appear as drives on the GEM desktop.
+
+**Boot from the hard disk** (the checkbox below) decides whether the machine is allowed to start from the image. Leave it on for normal use. Switching it **off** makes TOS ignore the image's boot sector, so the machine boots from the floppy drive as if the disk had no driver installed — the disk itself is untouched and stays perfectly readable once a driver is loaded from a floppy. It is the switch to reach for when a game only runs from disk A but you still want your hard disk available.
+
+**⚠️ Writes reach the file.** Unlike floppies, everything the ST writes to the ACSI image is written to the image file on your PC. That is the point (games save their progress there), but it also means a program can wreck the image — keep a copy of anything you care about. If ASE cannot open the file for writing it says so on the console and the disk is mounted read-only.
+
+### GEMDOS drive: a folder of your PC
+
+Here there is no disk at all: ASE intercepts the ST's file-system calls and serves them straight from a folder of your computer. The folder shows up as another drive on the GEM desktop, and files you drop into it from your PC are there immediately — no image to build, no driver to install.
+
+Tick **Enable GEMDOS drive**, choose the folder, press *OK* and reboot. Anything the ST writes lands in the folder as an ordinary file you can open on your PC.
+
+A few things follow from how it works:
+
+- **It is not bootable.** The drive only exists once TOS is up, so the machine always boots from the floppy (or from the ACSI image).
+- **TOS file names.** The ST can only see 8+3 uppercase names; longer host names are clipped when they reach it, so a file called `my long document.txt` is best renamed before you expect the ST to open it.
+- **It costs a little speed.** Serving the calls means the CPU core has to be watched instruction by instruction while the drive is enabled. It is not noticeable on a desktop PC, but on a modest machine (a Raspberry Pi, say) leave it off when you are not using it — the ACSI image has no such cost.
+
+### Using both at once
+
+Enabling both is the usual arrangement: the ACSI image holds the system and the games, and the GEMDOS folder is the door to your PC. The GEMDOS drive takes **the first drive letter after the image's partitions**, so with a two-partition image (C: and D:) the folder appears as **E:**.
+
+Both can also be set from the [command line](#13-command-line-options): `--acsi=<path>`, `--gemdos-dir=<path>` and `--boot-hd[=true|false]`.
+
+## 7. The game library
 
 The **game library** turns a folder full of disk images into a browsable, cover-art catalogue. Instead of hunting for files with *Open disk image*, you open the library, pick a game and boot it. Box art, a screenshot, a short description and even a gameplay video are fetched automatically from **[ScreenScraper.fr](https://www.screenscraper.fr)**.
 
@@ -307,7 +366,7 @@ A few things worth knowing:
 - **Play** — **click** a game (or press **Enter** on the highlighted one, or use *Play* in the details card / right-click ▸ *Play*). The library closes, the disk is inserted and ASE offers to **reboot** — exactly as if you had used *Open disk image*.
 - **Its MT-32 instruments come with it.** If you have saved a [game profile](#saving-a-mapping-as-a-game-profile) for the title, the YM2149 voices are re-mapped to the module the moment it is inserted, before the reboot — so a game you have already tuned always sounds the way you left it.
 
-## 7. Keyboard, mouse and joysticks
+## 8. Keyboard, mouse and joysticks
 
 ### Input capture
 
@@ -315,8 +374,9 @@ A few things worth knowing:
 |-----|--------|
 | **F12** | Capture / release the keyboard and mouse. While captured, the menu is hidden, the host cursor disappears and every key goes to the Atari |
 | **Middle mouse button** | Same as F12: click on the emulator screen to capture / release the keyboard and mouse |
-| **F11** | Save a machine [snapshot](#9-snapshots-save-states) to the snapshots directory |
-| **Shift+F11** | Save a PNG [screenshot](#10-screenshots) to the screenshots directory |
+| **Alt+Enter** | Enter / leave [full screen](#full-screen). Same as **Emulation ▸ Toggle full screen** |
+| **F11** | Save a machine [snapshot](#10-snapshots-save-states) to the snapshots directory |
+| **Shift+F11** | Save a PNG [screenshot](#11-screenshots) to the screenshots directory |
 | **F10** | Step one instruction (inside the debugger) |
 
 ### Keyboard
@@ -356,7 +416,7 @@ Any SDL-compatible game controller is detected automatically, including hot-plug
 - **Space**, **Y**, **N**, **T** — those Atari keys (handy for *"press space"*, *yes/no* prompts or *"trainer"* without touching the keyboard)
 - **Up** — joystick up (jump in many platformers)
 
-## 8. Configuration
+## 9. Configuration
 
 **Emulation ▸ Configuration** has five tabs:
 
@@ -367,6 +427,10 @@ Any SDL-compatible game controller is detected automatically, including hot-plug
 - **TOS image** — path to the ROM file. ASE validates that the TOS version matches the selected model.
 
 Changing any of these requires a machine reset; ASE asks for confirmation.
+
+### Hard disk
+
+Attaches an ACSI hard disk image, a folder of your PC as a GEMDOS drive, or both, and chooses whether the machine may boot from the image. All of it takes effect on the next reset, which ASE offers when you press *OK*. The whole subject — which one to use, what each can and cannot do — is covered in [Hard disks](#6-hard-disks).
 
 ### Display
 
@@ -430,7 +494,7 @@ The synthesis of the built-in module is provided by **[Munt](https://github.com/
 
 What is *not* shipped are the **MT-32 ROM images**: exactly like TOS, they are copyrighted (by Roland here) and you will have to supply your own control and PCM ROMs. Put them together in a folder and point the MIDI tab at it — their file names do not matter, ASE identifies each image by its contents, and split ROM halves (`_l`/`_h`) are merged automatically.
 
-What the MIDI port is wired to is decided when the machine powers on — MT-32 titles probe and initialise the module while loading — so changing the mode (or the ROM folder) reboots the machine; ASE asks for confirmation. Everything can also be set from the [command line](#12-command-line-options): `--midi`, `--midi-in`, `--midi-out`, `--mt32-roms`.
+What the MIDI port is wired to is decided when the machine powers on — MT-32 titles probe and initialise the module while loading — so changing the mode (or the ROM folder) reboots the machine; ASE asks for confirmation. Everything can also be set from the [command line](#13-command-line-options): `--midi`, `--midi-in`, `--midi-out`, `--mt32-roms`.
 
 The built-in module also has a front panel of its own — its volume knob and its LCD, in a small window you can leave open beside the emulator: see [The MT-32 toolbox](#the-mt-32-toolbox). And it can do something no real MT-32 ever could: **replace the YM2149's voices in real time**, giving an MT-32 soundtrack to games that never supported MIDI — the toolbox section explains how, and how to keep the instruments you choose as a [profile for that game](#saving-a-mapping-as-a-game-profile).
 
@@ -440,7 +504,7 @@ The built-in module also has a front panel of its own — its volume knob and it
 
 - **The knob**: Press the left mouse button on it and drag **left to lower, right to raise**; Pointing straight up is the 200% default, fully anticlockwise mutes the module and fully clockwise is the 400% ceiling. It drives the same setting as the *Volume* slider on the [MIDI tab](#midi) — move one and the other follows — and it applies live, so you can balance the module against the ST's own sound with the music playing.
 - **The LCD** mirrors what the emulated module is displaying at that moment, exactly as the real front panel would: the greeting when it powers up, and the messages games, demos and sequencers push to it as they play. While you are turning the knob the display shows the volume instead, and hands itself back to the module as soon as you release the button. It is also where the window answers you: press the save button below and the display reads *Profile saved* for a moment before the module takes it back.
-- **The 💾 button** in the title strip saves the instruments you have picked as the loaded game's own **profile**, so they come back by themselves next time you launch it. It only appears while the disk in the drive came from the [game library](#6-the-game-library) — see [Saving a mapping as a game profile](#saving-a-mapping-as-a-game-profile) below.
+- **The 💾 button** in the title strip saves the instruments you have picked as the loaded game's own **profile**, so they come back by themselves next time you launch it. It only appears while the disk in the drive came from the [game library](#7-the-game-library) — see [Saving a mapping as a game profile](#saving-a-mapping-as-a-game-profile) below.
 
 The window is **not modal** and does **not** pause the machine — unlike the rest of ASE's windows, it is only worth anything while something is playing, so leave it open next to the emulator. It can only be open once: the menu entry is greyed out while it is up and comes back when you close it. Its position is remembered between sessions.
 
@@ -467,7 +531,7 @@ Expect it to shine on games with clean melodic soundtracks, and to sound odd on 
 
 Finding the three instruments that suit a tune takes a while, and there is no reason to do it twice. The **💾 button** at the top of the toolbox stores the mapping showing in the panel — the three voices *and* the drums switch — as the **profile of the game currently in the drive**, and from then on ASE sets it up on its own every time you launch that game.
 
-- **It only appears for games launched from the [library](#6-the-game-library).** The profile is written into the game's entry in the library catalogue (`Library.json`, in the library folder), so a disk opened with *Open disk image*, dropped on the window or loaded from the command line has nowhere to keep it and the button stays hidden.
+- **It only appears for games launched from the [library](#7-the-game-library).** The profile is written into the game's entry in the library catalogue (`Library.json`, in the library folder), so a disk opened with *Open disk image*, dropped on the window or loaded from the command line has nowhere to keep it and the button stays hidden.
 - **What you hear is what gets saved.** Press it whenever the mix sounds right — the machine keeps running, nothing is interrupted.
 - **The LCD confirms it** with *Profile saved*. If it reads *Save failed* instead, the console says why: the usual reasons are that the library folder is no longer where the settings point, or that the game has since been dropped from the catalogue (re-scan and it comes back).
 - **Saving an empty mapping removes the profile.** Set the three lists back to *Not mapped*, turn the drums off, press save, and the game goes back to plain YM2149 sound.
@@ -476,13 +540,13 @@ Launching a game from the library then applies its profile **before** the reboot
 
 Profiles only mean something when the [MIDI tab](#midi) is set to the built-in MT-32; in any other mode they are simply ignored, and saved profiles stay in the catalogue waiting for the day you switch back. And since they travel inside `Library.json` as plain instrument **names**, they survive being read — and edited — by hand.
 
-## 9. Snapshots (save states)
+## 10. Snapshots (save states)
 
 A snapshot is a **complete photograph of the running machine**: CPU registers, RAM, TOS ROM, and the internal state of every chip (video, sound, timers, keyboard, floppy controller, blitter…). Restoring one puts the machine back at that exact instant — including which ST model and how much memory it had, no matter what is currently configured.
 
 **Saving:** three ways:
 
-- Press **F11** at any moment — no questions asked: the state is written to a timestamped `.snap` file in the snapshots directory (see [Configuration ▸ Directories](#8-configuration)). The emulation pauses for the instant it takes to write the file.
+- Press **F11** at any moment — no questions asked: the state is written to a timestamped `.snap` file in the snapshots directory (see [Configuration ▸ Directories](#9-configuration)). The emulation pauses for the instant it takes to write the file.
 - **File ▸ Save snapshot** in the main window — same as F11.
 - **Emulation ▸ Debug ▸ Memory tab ▸ Save snapshot…** — lets you pick the file name and location, e.g. to snapshot a precise instruction while stepping.
 
@@ -499,14 +563,14 @@ A snapshot is a **complete photograph of the running machine**: CPU registers, R
 - Because floppy writes are memory-only, a snapshot is the reliable way to preserve game saves between sessions.
 - Avoid saving in the middle of a floppy load of a copy-protected (STX) game; the in-flight transfer is completed instantly at save time, which a timing-sensitive protection could notice.
 
-## 10. Screenshots
+## 11. Screenshots
 
 Press **Shift+F11** to save the current picture as a **PNG** file, named with a timestamp, in the screenshots directory (default: a `Screenshots` folder next to the configuration file — change it in **Emulation ▸ Configuration ▸ Directories** or with `--screenshots-dir`). The emulation pauses for the instant it takes to write the file, so the capture is exactly the frame you were seeing. The status bar confirms the file name after each capture.
 
 - The image is the clean emulator output — the CRT shader effects (curvature, scanlines, bloom…) are **not** applied.
 - The capture follows the `ShowBorders` setting: with borders on you get the full overscan picture (920×548), with borders off the classic display area (640×400). Scanlines are doubled so the PNG keeps the same aspect ratio as the screen.
 
-## 11. The debugger
+## 12. The debugger
 
 **Emulation ▸ Debug** opens the debugger and **pauses the emulation** (it resumes when the window closes). Two tabs:
 
@@ -548,9 +612,9 @@ A full hex editor over the ST address space (RAM, ROM and hardware registers):
 
 Only **RAM is writable**; ROM and the I/O area are read-only in the editor (and reads never trigger hardware side effects, so it is always safe to browse). The status line shows the address and value under the cursor.
 
-**Save snapshot…** lives on this tab — see [Snapshots](#9-snapshots-save-states).
+**Save snapshot…** lives on this tab — see [Snapshots](#10-snapshots-save-states).
 
-## 12. Command-line options
+## 13. Command-line options
 
 ```
 ASE [options]
@@ -573,8 +637,11 @@ Options written `[=true|false]` also work bare, in which case they mean *true* (
 | Option | Description |
 |--------|-------------|
 | `--floppy=<path>` | Start with a disk image (`.st`/`.msa`/`.stx`/`.zip`) in drive A |
-| `--snapshot=<path>` | Restore a machine [snapshot](#9-snapshots-save-states) (`.snap`) on startup |
-| `--library-dir=<path>` | Folder of the [game library](#6-the-game-library) (disk images + `Library.json`) |
+| `--acsi=<path>` | Attach an [ACSI hard disk image](#acsi-hard-disk-image) (raw, 512-byte sectors) and enable it |
+| `--gemdos-dir=<path>` | Mount a folder of your PC as a [GEMDOS hard drive](#gemdos-drive-a-folder-of-your-pc) and enable it |
+| `--boot-hd[=true\|false]` | Allow the machine to boot from the ACSI image (default: `true`) |
+| `--snapshot=<path>` | Restore a machine [snapshot](#10-snapshots-save-states) (`.snap`) on startup |
+| `--library-dir=<path>` | Folder of the [game library](#7-the-game-library) (disk images + `Library.json`) |
 | `--snapshots-dir=<path>` | Where **F11** saves machine snapshots |
 | `--screenshots-dir=<path>` | Where **Shift+F11** saves PNG screenshots |
 
@@ -582,6 +649,7 @@ Options written `[=true|false]` also work bare, in which case they mean *true* (
 
 | Option | Description |
 |--------|-------------|
+| `--fullscreen[=true\|false]` | Start in [full screen](#full-screen) (**Alt+Enter** toggles it while running) |
 | `--monochrome[=true\|false]` | Emulate a monochrome (SM124-type) monitor: 640×400 high resolution. Also `--mono` |
 | `--no-effects[=true\|false]` | Bypass the [CRT shader](#display) and draw with a plain one — faster on weak GPUs |
 | `--mouse-sensitivity=N` | [Mouse movement divisor](#mouse): higher is slower, e.g. `2.5` (default: `2`) |
@@ -609,16 +677,16 @@ Options written `[=true|false]` also work bare, in which case they mean *true* (
 | Option | Description |
 |--------|-------------|
 | `--debug[=level]` | Console verbosity: `none`, `quiet`, `information`, `full` (bare `--debug` = full) |
-| `--profile[=N]` | Print a [per-frame timing breakdown](#121-measuring-performance---profile) every N frames (default: 50) |
+| `--profile[=N]` | Print a [per-frame timing breakdown](#131-measuring-performance---profile) every N frames (default: 50) |
 | `--help`, `-h` | Show the options summary and exit |
 
 Worth knowing:
 
 - **Arguments are applied in the order you write them**, and `--altconfig` replaces the *whole* configuration loaded so far. Put it first: anything set before it is lost.
-- Command-line values override the [configuration file](#13-the-configuration-file) **for that session only**. They end up written to disk only if you save settings from one of the emulator's dialogs while it is running.
+- Command-line values override the [configuration file](#14-the-configuration-file) **for that session only**. They end up written to disk only if you save settings from one of the emulator's dialogs while it is running.
 - `--snapshot` is a launch-only argument and is never persisted.
 
-### 12.1 Measuring performance (`--profile`)
+### 13.1 Measuring performance (`--profile`)
 
 If the emulator stutters, `--profile` tells you whether the machine is short of CPU or the
 picture simply is not being presented evenly. It prints one line with the averages over the last
@@ -648,11 +716,11 @@ Reading it:
   presentation. Note that 50 Hz emulation on a 60 Hz screen judders by construction, however much
   headroom there is.
 - **`cpu` takes most of `work` and there is nothing left** — this is the one knob with real reach:
-  `CpuSyncSliceCycles` in the [configuration file](#13-the-configuration-file). Raising it from the
+  `CpuSyncSliceCycles` in the [configuration file](#14-the-configuration-file). Raising it from the
   default `4` to `16` cut `cpu` by about 15% on my machine, and `64` by about 30%. The cost is
   coarser timer interrupts, so start at `16` and go back to `4` if a demo or game that depends on
   fine timing misbehaves.
-- **`GL` frame rate well below the rest** — the [CRT effects](#8-configuration) are too much for
+- **`GL` frame rate well below the rest** — the [CRT effects](#9-configuration) are too much for
   the GPU. The cheapest fix is the **Disable all effects** switch (or `--no-effects`), which
   bypasses the shader entirely; turning individual sliders down helps far less, since the shader
   runs whole regardless of the values. The GPU works asynchronously, so an expensive shader shows
@@ -662,7 +730,7 @@ Measuring is not free: while enabled the profiler reads the clock about 60,000 t
 (well under 1% even on a Raspberry Pi), and that cost is included in the numbers it prints. With
 the option absent no clock is read at all.
 
-## 13. The configuration file
+## 14. The configuration file
 
 Settings persist in a JSON file:
 
@@ -677,11 +745,15 @@ Everything in the Configuration dialog is stored there, plus a few options that 
 |-----|---------|---------|
 | `MaxSpeed` | `false` | Uncapped emulation speed |
 | `ShowBorders` | `true` | Show the screen borders (overscan area) around the 320×200 display. Set to `false` to crop to the classic picture (colour monitor only) |
+| `FullScreen` | `false` | Start in [full screen](#full-screen). Updated whenever you toggle it with **Alt+Enter**, so ASE comes up the way you left it |
 | `MonochromeMonitor` | `false` | Emulate an SM124-type monochrome monitor (640×400 high resolution) instead of a colour one. Same as the *Monitor* cards on the Video tab and `--monochrome`. Changing it reboots the machine |
 | `DisableCrtEffects` | `false` | Bypass the CRT shader (plain blit). Same as the *Disable all effects* switch and `--no-effects` |
 | `CycleExactBus` | `true` | Cycle-exact memory wait states. Needed by demos and games with cycle-counted raster code (e.g. Spectrum 512 pictures); costs a little performance |
 | `CpuSyncSliceCycles` | `4` | CPU/peripheral interleave granularity in cycles. `4` = maximum compatibility, higher = faster but coarser timers (`16` ≈ 15% less CPU time, `64` ≈ 30%). The first thing to try on a slow host |
 | `SampleRate` | `44100` | Audio output sample rate |
+| `AcsiImageEnabled` / `AcsiImagePath` | `false` / `""` | [ACSI hard disk image](#acsi-hard-disk-image) attached at power-on. Same as the Hard disk tab and `--acsi` |
+| `GemdosDriveEnabled` / `GemdosDrivePath` | `false` / `""` | Host folder mounted as a [GEMDOS drive](#gemdos-drive-a-folder-of-your-pc). Same as the Hard disk tab and `--gemdos-dir` |
+| `BootFromHardDisk` | `true` | Whether the machine may boot from the ACSI image. Same as the checkbox on the Hard disk tab and `--boot-hd` |
 | `Mt32Volume` | `200` | Level of the built-in MT-32 in the mix, in percent. Same as the *Volume* slider on the MIDI tab, the knob in the [MT-32 toolbox](#the-mt-32-toolbox) and `--mt32-volume` |
 | `KeyJoy1Up/Down/Left/Right/Fire` | numpad 8/5/4/6/0 | SDL scancodes for the keyboard joystick |
 | `DebugMode` | `none` | Console verbosity (same values as `--debug`) |
@@ -699,9 +771,9 @@ Where you leave the windows is **not** treated as configuration: it goes to its 
 | Main window | Position, size and whether it was maximized |
 | [MT-32 toolbox](#the-mt-32-toolbox) | Position (its size is fixed) |
 
-Both are put back when the window opens. A remembered position that would no longer land on any connected screen is ignored: unplug the monitor a window was left on and it simply opens at its default place instead of somewhere you cannot reach it. A window closed while maximized comes back maximized, and keeps the size it had before, so un-maximizing gives you your window back. Delete the file to forget everything — ASE writes it again the next time a window closes.
+Both are put back when the window opens. A remembered position that would no longer land on any connected screen is ignored: unplug the monitor a window was left on and it simply opens at its default place instead of somewhere you cannot reach it. A window closed while maximized comes back maximized, and keeps the size it had before, so un-maximizing gives you your window back. Delete the file to forget everything — ASE writes it again the next time a window closes. Whether you were in [full screen](#full-screen) is *not* part of this: that one is a setting, and lives in `config.json` as `FullScreen`.
 
-## 14. Troubleshooting
+## 15. Troubleshooting
 
 **"TOS file … not found" and the emulator exits** — the configured TOS path is wrong. Fix it in **Emulation ▸ Configuration** or pass `--tos=<path>`.
 
@@ -717,7 +789,7 @@ Both are put back when the window opens. A remembered position that would no lon
 
 **An MT-32 game selects MIDI music but only the YM (or nothing) plays** — check the console output at startup. With the built-in module you should see a `MT-32: Munt … ready` line naming the control and PCM ROMs; a `MIDI: MT-32 emulation disabled — …` line instead tells you exactly what is wrong (usually the ROM folder: it must contain a complete set, control + PCM). Remember the MIDI mode is applied at power-on, so reset after changing it — and that many games only probe for the module at boot.
 
-**I saved a game to disk but the file is gone next session** — floppy writes are never written back to the image file. Save a [snapshot](#9-snapshots-save-states) instead.
+**I saved a game to disk but the file is gone next session** — floppy writes are never written back to the image file. Save a [snapshot](#10-snapshots-save-states) instead.
 
 **"Could not restore snapshot"** — the `.snap` file is corrupt or from an incompatible version. If the snapshot references disk images that were moved, the machine state still restores, but re-insert the disk manually before it is accessed.
 
