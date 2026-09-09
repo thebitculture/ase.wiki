@@ -23,6 +23,7 @@
   - [4. The main window](#4-the-main-window)
     - [Full screen](#full-screen)
   - [5. Floppy disks](#5-floppy-disks)
+    - [Drive B](#drive-b)
   - [6. Hard disks](#6-hard-disks)
     - [ACSI hard disk image](#acsi-hard-disk-image)
     - [GEMDOS drive: a folder of your PC](#gemdos-drive-a-folder-of-your-pc)
@@ -43,6 +44,7 @@
     - [Hard disk](#hard-disk)
     - [Display](#display)
       - [Monochrome monitor](#monochrome-monitor)
+    - [Picture](#picture)
     - [Joystick](#joystick)
     - [Directories](#directories)
     - [MIDI](#midi)
@@ -56,6 +58,7 @@
     - [CPU tab](#cpu-tab)
     - [Breakpoints](#breakpoints)
     - [Memory tab](#memory-tab)
+    - [Bitmap explorer](#bitmap-explorer)
   - [13. Command-line options](#13-command-line-options)
     - [13.1 Measuring performance (`--profile`)](#131-measuring-performance---profile)
   - [14. The configuration file](#14-the-configuration-file)
@@ -210,14 +213,14 @@ That's it! you are on an Atari ST.
 │                emulated screen                │
 │                                               │
 ├───────────────────────────────────────────────┤
-│ status messages      A: T12 S05 [led] HDD [led]│  ← status bar + drive activity
+│ status msgs  [led] A: T12 S05  [led] B: Empty  [led] HDD│  ← status bar + drive activity
 └───────────────────────────────────────────────┘
 ```
 
-- **File** — open/change/eject disk images, save/restore snapshots, open the [game library](#7-the-game-library) and configure it, quit.
+- **File** — open/change/eject disk images, connect [drive B:](#drive-b), save/restore snapshots, open the [game library](#7-the-game-library) and configure it, quit.
 - **Emulation** — configuration dialog, the [MT-32 toolbox](#the-mt-32-toolbox), debugger, machine reset.
 - **Help** — the about box: the version you are running, links to the project's GitHub and YouTube pages, the **Check for updates** switch, and a notice when a newer release is waiting (click it to open its download page).
-- The **drive LED** (amber) on the right of the status bar lights up while the floppy is being accessed. Next to it, the **drive activity indicator** shows which drive, track and sector is being read (`A: T12 S05`). Since floppy loading is silent, this is how you tell a long loader from a crashed one: if the numbers keep changing, it is still loading; when the drive goes idle the indicator disappears with the LED after a couple of seconds.
+- Each floppy drive has its own **drive LED** (amber) on the right of the status bar, lit while that drive is being accessed. Next to it, the **drive indicator** shows the track and sector being read (`A: T12 S05`). Since floppy loading is silent, this is how you tell a long loader from a crashed one: if the numbers keep changing, it is still loading. A couple of seconds after the drive falls idle the LED goes out and the indicator goes back to naming **what is in the drive** — the image's file name (`A: Fire and Ice.st`), or `A: Empty` with no disk in it — so you can see at a glance which disk each drive is holding without opening a menu. For a disk inside a ZIP it names the entry rather than the archive, and swapping a disk updates the label straight away. A name too long for the strip **scrolls** slowly from side to side after three seconds of quiet, so you can read it in full, and always comes back to rest showing the drive letter. **Drive B's light and label only appear while [the drive is connected](#drive-b)**.
 - The **HDD LED** (green) does the same for the [hard disk](#6-hard-disks), and covers both kinds: commands sent to an ACSI image and file calls served from a GEMDOS folder. It flickers with each access and goes out about a fifth of a second after the last one, so it reads like the light on a real drive.
 
 ### Full screen
@@ -251,6 +254,17 @@ Full screen is remembered between sessions, and `--fullscreen` starts there dire
 After inserting, ASE offers to **reboot**: answer *Yes* if you want to boot from the disk, *No* to keep the current session (e.g. swapping to disk 2 mid-game).
 
 **⚠️ Writes are not persistent.** Anything the emulated machine writes to a floppy (game saves, files saved from GEM) only modifies the **in-memory copy** of the disk; the image file on your PC is never touched. If you need to keep the state of a session, use a [snapshot](#10-snapshots-save-states).
+
+### Drive B
+
+A real ST takes a second floppy drive as an **external box on the end of a cable**, and ASE models it the same way: **File ▸ Connect drive B:** plugs it in, and the same entry unplugs it again. It is off by default.
+
+- Once connected, the drive gets its own **Open disk image / Change disk from ZIP / Eject** entries in the File menu, and its own amber light and disk-name label in the status bar. With the drive unplugged, none of them are shown.
+- **Unlike drive A, inserting a disk in B never offers to reboot.** That is deliberate: the game is in A:, and B: is the data disk it asks for. It does not touch the [MT-32 profile](#saving-a-mapping-as-a-game-profile) either.
+- **Unplugging the drive ejects whatever was in it.**
+- Programs that ask the hardware how many drives are fitted get an honest answer. With B: unplugged nothing answers the select line — exactly as on real hardware with no cable — so TOS counts one drive, and a game that probes the bus for itself finds one drive too. That matters: some multi-disk games (Barbarian II among them) ask for the next disk in **B:** if they think it is there, and then read from a drive that cannot answer.
+- **If a game asks you to "insert disk B into drive A:"**, that is TOS, not ASE, and it means the machine has *one* drive: TOS is telling you to swap disks in drive A. Connect drive B if you would rather have both disks in at once.
+- `--drive-b` connects it at startup and `--floppy-b=<path>` also puts a disk in it. The setting and the image are remembered in the [configuration file](#14-the-configuration-file) and travel in [snapshots](#10-snapshots-save-states).
 
 ## 6. Hard disks
 
@@ -418,7 +432,7 @@ Any SDL-compatible game controller is detected automatically, including hot-plug
 
 ## 9. Configuration
 
-**Emulation ▸ Configuration** has five tabs:
+**Emulation ▸ Configuration** has these tabs:
 
 ### Setup
 
@@ -446,15 +460,186 @@ ASE renders through an OpenGL **CRT shader** that can be tuned live with sliders
 | Mask | Phosphor / shadow-mask pattern |
 | Noise | Analogue signal noise |
 
+**Scanline** and **Mask** run past the usual `0`–`1`: Scanline from `-5` to `5` and Mask up to `2`,
+so either can be pushed well beyond life-size — and a negative Scanline inverts the ripple,
+brightening the lines instead of darkening them. `1` and `0.5` are the natural settings.
+
 If you’re not into the whole CRT emulation thing — or the GPU is struggling — flip the **Disable all effects** switch: ASE then draws the picture with a plain shader that does no post-processing at all, for a clean, pixel-sharp image. This is faster than sliding every effect down to 0, because at 0 the GPU still runs the full shader for every pixel; it just has nothing to show for it. It makes a real difference on modest hardware such as a Raspberry Pi.
 
 The slider values are remembered while the switch is on (they are simply greyed out), so turning it back off restores your CRT look. The setting can also be passed on the command line as `--no-effects` and lives in the configuration file as `DisableCrtEffects`.
+
+Under the **Mask** slider, **Mask type** picks
+the geometry of the phosphor mask: *aperture grille* (straight vertical stripes, the Trinitron
+look), *slot mask*, or *shadow mask* (the default, and the look the slider always had). The mask is
+drawn in screen pixels scaled to the display's DPI, so it keeps its size on a high-resolution
+screen.
+
+Everything that sits between the machine and the screen — the video signal, dithering
+colorization, edge smoothing, anti-aliasing, scaling and phosphor persistence — has a tab of its
+own, [Picture](#picture), with ready-made presets.
 
 #### Monochrome monitor
 
 The two **Monitor** cards at the top of the tab pick the display plugged into the machine: **Colour · SC1224 / TV** or **Monochrome · SM124**, the latter emulating an SM124-type high-resolution monitor. On boot the machine detects it exactly as real hardware does (through the MFP monochrome-detect line) and TOS comes up in **high resolution: 640×400, black and white, ~71 Hz** — the crisp mode used by GEM applications, DTP and programming tools. A colour monitor gives you the usual low/medium resolution games and demos.
 
-Because the whole video system is different (resolution, refresh rate, image size), **changing the monitor type needs a reset**: when you press **OK** after changing it, ASE asks to confirm and reboots the machine. High resolution is always drawn with the plain shader: the CRT effects are bypassed and their controls disappear from the tab while a monochrome monitor is selected — your slider values are kept untouched and come back when you pick a colour monitor again. There are no borders either, so the *Show borders* option has no effect there. The setting can also be passed on the command line as `--monochrome` and lives in the configuration file as `MonochromeMonitor`.
+Because the whole video system is different (resolution, refresh rate, image size), **changing the monitor type needs a reset**: when you press **OK** after changing it, ASE asks to confirm and reboots the machine. High resolution is always drawn with the plain shader: the CRT effects are bypassed and their controls disappear from the tab while a monochrome monitor is selected — your slider values are kept untouched and come back when you pick a colour monitor again. There are no borders either, so the *Show borders* option has no effect there. The options of the [Picture](#picture) tab all stay available, and *Colorize dithering* is where high resolution shows most, since every grey on an SM124 is a black and white pattern. The setting can also be passed on the command line as `--monochrome` and lives in the configuration file as `MonochromeMonitor`.
+
+### Picture
+
+The **Picture** tab holds everything that sits between the emulated machine and the screen — the
+video signal, the corrections and the filters — and, at the top, a **Preset** that sets all of it
+at once. If you only ever touch one control, make it that one:
+
+| Preset | What it sets |
+|--------|--------------|
+| **Atari monitor** | The SC1224 on the desk: RGB signal, no correction, CRT effects on. The picture as the ST drew it, on a colour CRT |
+| **Home TV** | The living-room television through a composite lead: composite signal, 25% persistence, CRT effects on. Colour bleeding sideways, a rainbow shimmer over dithered areas and the dot pattern crawling — the way most people actually saw these games |
+| **Pixel perfect** | Every pixel exactly as drawn: RGB signal, integer scaling, no correction and no effect. For pixel art, and for a weak GPU |
+| **Enhanced** | Beyond what the hardware could show: dithering blended into real colours, xBR edge smoothing, SMAA anti-aliasing, sharp scaling, CRT effects off. The heaviest on the GPU |
+| **Custom** | Shown as soon as any option is changed by hand |
+
+A preset decides whether the CRT effects are on or off, not how they look: the sliders on the
+Video tab are left alone. The options under it are applied in this order, each independent of the
+rest, and all off by default.
+
+**Video signal** — what the ST is plugged into. *RGB monitor* is the picture exactly as the machine
+drew it. *Composite* is a television through a composite lead: the colour travels down a single wire
+together with the brightness, riding a 4.43 MHz subcarrier, and the set has to separate the two
+again. What that costs is the **colour**, not the brightness — chroma is limited to about 1.3 MHz
+against the ST's 8 MHz of pixels, so it smears sideways, and the PAL delay line halves its vertical
+resolution — plus whatever detail sits near the subcarrier frequency and gets mistaken for colour:
+*cross-colour*, the rainbow shimmer over fine dithering, with the dot pattern crawling from frame
+to frame exactly as it did. The brightness is recovered the way a television recovers it, by
+cancelling the decoded colour back out of the signal, so it stays sharp: down a composite lead a single
+low-resolution pixel arrives practically whole. *RF* is the aerial socket — the same signal after a
+modulator and a tuner, so it is softer, the colour smears further and the artefacts are stronger.
+
+With a television signal the colour is already blended, so *Colorize dithering* and *Edge
+smoothing* have nothing left to work on and are bypassed — the tab says so when it happens;
+anti-aliasing still applies. On the command line `--video-signal=rgb|composite|rf`, in the
+configuration file `VideoSignal`.
+
+The two television signals differ in degree, not in kind, so what tells them apart is *detail*:
+dithering, hatching and fine patterns — which games are full of — shimmer and smear far more
+through the aerial. A screen of flat colour and text, like the GEM desktop, has almost nothing near
+the subcarrier frequency for either signal to get wrong, and there the two look much alike. Judge
+them on a game.
+
+**Tuning the television look.** Each signal carries three numbers of its own, in the
+[configuration file](#14-the-configuration-file) only — there is no control for them in the
+window, they are there for whoever wants to go further:
+
+| Number | What it changes | Composite | RF |
+|--------|-----------------|-----------|-----|
+| `…LumaSoftness` | How soft the picture is, `0`–`1` | `0.15` | `0.5` |
+| `…ChromaRadius` | How far the colour smears sideways, `2`–`8` | `4` | `8` |
+| `…Artefacts` | How much rainbow, crawl and colour fringing, `0`–`1` | `0.25` | `0.7` |
+
+Each name takes the prefix of its own signal: `CompositeLumaSoftness`, `RfLumaSoftness`, and so on.
+A few worked examples:
+
+- **Want composite even crisper?** `CompositeLumaSoftness` at `0` is as sharp as the cable gets — a
+  low-resolution pixel arrives untouched.
+- **RF not "old television" enough?** Push `RfLumaSoftness` towards `0.7`.
+- **Too much of everything** — rainbows all over a dithered sky, colour crawling on white text?
+  Turn the `…Artefacts` of that signal down. It leaves the sharpness and the colour bleed alone,
+  and at `0` you keep a television's bandwidth with none of its mistakes.
+- **Want the colour to run like a really cheap set?** `…ChromaRadius` at `8` is the widest.
+
+Edits to those numbers apply the next time ASE starts. Note that the configuration file is
+rewritten in full whenever you press OK in the Configuration window, so edit it with ASE closed.
+
+**Colorize dithering** — the ST puts 16 colours on screen out of 512
+(4096 on an STE), so gradients and the shading of 3D polygons are drawn as two-colour patterns —
+chequerboards and dot patterns. On the CRT of the day those merged into a single intermediate tone;
+on a sharp modern screen you see the pattern instead. With this on, ASE recognises those patterns
+and paints the tone they stood for as a **real RGB colour**, outside the ST palette altogether —
+gradients come out smooth and shaded polygons gain the in-between tones the artist was aiming for.
+It handles the flat dithered areas of gradients as well as the thin bands and contour lines of
+alternating pixels that game artists shaded sprites with, and it only touches what is genuinely a
+repeating pattern: text, sprite outlines and polygon edges are left as the ST drew them.
+
+A second stage then goes further and **rebuilds the gradients themselves**. An ST artist paints a
+sky as a stack of bands — flat colour, then a light dot pattern, then a denser one, then a
+chequerboard — and colorizing each band gives it its own flat tone, so the pattern disappears but
+the *steps* remain. This stage merges those steps into a continuous ramp, using the map of "here
+there is a pattern and no detail" that the first stage leaves behind, so it can smooth broadly
+without ever touching a sprite, a letter or an edge. Title screens and loading pictures are where
+it shows: hundreds of shades where the machine only ever displayed a handful, and much closer to
+what the artist saw on a CRT than to what the hardware put on the bus.
+
+**It is off by default, and it is by far the most demanding thing ASE draws.** Both stages run on
+the GPU once per emulated frame rather than once per screen pixel, which keeps them affordable on a
+desktop or laptop of any recent vintage — but they are not for low-power machines: on a Raspberry
+Pi, an Orange Pi, a Radxa Rock or any similar single-board computer, leave this off. If a driver
+cannot give ASE the offscreen buffers the second stage needs, it is skipped on its own and you
+still get the colorized picture. It can also be passed on the command line as `--colorize-dither`
+and lives in the configuration file as `ColorizeDithering`.
+
+**Edge smoothing** — the ST draws a diagonal or a curve as a staircase of whole pixels, and no
+amount of scaling hides it. This redraws the picture at twice the resolution with the shape of
+every edge read from its neighbours, so diagonals and curves come out as clean slopes while flat
+areas, straight edges and single pixels are left exactly as they were. Two filters: **SuperEagle**,
+the one MAME and the libretro front-ends have shipped for years, and **xBR** (Hyllian's), which
+measures the direction of each edge more carefully and handles curves better — usually the one to
+pick. Applied after the dithering colorization, so the two work together, and demanding: the pass
+covers four times the pixels of the emulated screen. `--edge-smoothing=none|eagle|xbr`, and
+`EdgeSmoothing` in the configuration file.
+
+**Anti-aliasing** — the one meant for **3D games**. Starglider, Carrier Command, Stunt Car Racer and their kind draw
+their polygons and lines straight into the 320×200 screen, so every edge that is not exactly
+horizontal or vertical is a staircase of whole pixels. The dropdown blends along those edges the way
+the anti-aliasing option of a modern game does — with one difference worth knowing: by the time the
+picture reaches the graphics card there is no geometry left to work on, since the ST itself drew
+the pixels. The two filters on offer are therefore the *image-space* ones, the family built
+precisely to reconstruct the edges of an already-drawn picture:
+
+- **FXAA** (NVIDIA's *Fast Approximate Anti-Aliasing*) is the quick one: a single pass that finds
+  edges by their contrast and softens them. Lines come out smooth, but it also softens text and
+  dithering patterns a little.
+- **SMAA** (*Subpixel Morphological Anti-Aliasing*, by Jimenez et al.) is the better one for this
+  kind of picture: it works out the shape of each edge — how long the step is and which way it
+  turns at both ends — and blends exactly the amount that shape would have covered, so diagonal
+  lines and polygon edges come out clean while flat areas, text and single pixels stay much closer
+  to the original. Three passes, still cheap at the ST's resolution.
+
+It is applied after *Colorize dithering* and *Edge smoothing*, so the three can be combined
+in any way. Like them it is not a
+CRT effect: it works with the effects on or off and on either monitor, and screenshots are taken
+without it. On the command line it is `--anti-aliasing=none|fxaa|smaa` (or `--aa`), and in the
+configuration file `AntiAliasing`. Two finer knobs live in the [configuration file](#14-the-configuration-file)
+only, for those who want to tune the filters: `FxaaSubpix` (how much FXAA is allowed to soften
+what is not an edge, default `0.5`) and `SmaaThreshold` (how much contrast SMAA needs to call
+something an edge, default `0.1`). **MSAA, SSAA and TAA are deliberately not on the list**: the
+first two need the scene's geometry, or a rendering of it at a higher resolution than 320×200, and
+the third needs the picture to be drawn from a slightly different position every frame — none of
+which an emulated ST can provide.
+
+**Scaling** — how the picture is stretched to the window. *Smooth* is the bilinear filter ASE
+always used: soft at any scale. *Sharp* keeps every pixel crisp whatever the window size: the
+blend between two ST pixels is squeezed into the single screen pixel where they meet, so there is
+neither the blur of bilinear scaling nor the shimmer of plain nearest-neighbour. *Integer* goes
+one step further and letterboxes the picture so that every ST line is a whole number of screen
+pixels (the width follows the 4:3 aspect and stays fractional, which the sharp sampling handles).
+Free — it only changes how the final pass samples. `--scaling=smooth|sharp|integer`, `Scaling`.
+
+*Sharp* has something to do only when the window gives the picture **more than one screen pixel
+per ST pixel across**, and it is what tells you whether you will see it: with the borders shown the
+ST screen is 832 columns wide, so a window about 950 pixels across draws it at 1.1× and squeezing
+the blend into one screen pixel changes nothing at all. Full screen on a 1080p display is around
+2.3× and the difference is plain. Downwards most windows have the room (that same window draws
+each ST line over 2.5 screen pixels), so the top and bottom edges of things are where it shows
+first. So: full screen or a large window for the whole effect, horizontal edges in a small one.
+
+**Persistence** — blends each frame with the previous one, as the glow of a CRT's phosphor did.
+Many ST pictures and demos alternate two frames at 50 Hz to show more colours than the palette
+allows, and some games draw a sprite every other frame to make it translucent: on a flat screen
+those flicker, with persistence they show as the steady mix they were designed as. The value is
+the previous frame's share, 0–50%: 50% is a straight average of the two frames, exactly right for
+flicker pictures; 20–30% suits a general television look. Anything above 0 leaves a short trail
+behind whatever moves. `--persistence=N`, `Persistence`.
+
+Screenshots are taken before any of this: they are what the ST really drew.
 
 ### Joystick
 
@@ -567,12 +752,12 @@ A snapshot is a **complete photograph of the running machine**: CPU registers, R
 
 Press **Shift+F11** to save the current picture as a **PNG** file, named with a timestamp, in the screenshots directory (default: a `Screenshots` folder next to the configuration file — change it in **Emulation ▸ Configuration ▸ Directories** or with `--screenshots-dir`). The emulation pauses for the instant it takes to write the file, so the capture is exactly the frame you were seeing. The status bar confirms the file name after each capture.
 
-- The image is the clean emulator output — the CRT shader effects (curvature, scanlines, bloom…) are **not** applied.
+- The image is the clean emulator output — the CRT shader effects (curvature, scanlines, bloom…) are **not** applied, and neither is anything from the [Picture](#picture) tab (video signal, colorization, smoothing, anti-aliasing, persistence): a screenshot is what the ST really drew, dithering patterns and staircases included.
 - The capture follows the `ShowBorders` setting: with borders on you get the full overscan picture (920×548), with borders off the classic display area (640×400). Scanlines are doubled so the PNG keeps the same aspect ratio as the screen.
 
 ## 12. The debugger
 
-**Emulation ▸ Debug** opens the debugger and **pauses the emulation** (it resumes when the window closes). Two tabs:
+**Emulation ▸ Debug** opens the debugger and **pauses the emulation** (it resumes when the window closes). Three tabs:
 
 ### CPU tab
 
@@ -614,13 +799,55 @@ Only **RAM is writable**; ROM and the I/O area are read-only in the editor (and 
 
 **Save snapshot…** lives on this tab — see [Snapshots](#10-snapshots-save-states).
 
+### Bitmap explorer
+
+The third tab draws **raw RAM as an Atari bitmap**, in the machine's own bitplane format and with its live palette. It is the tool for finding and lifting the graphics out of a game: sprites, tiles, fonts, title screens.
+
+Reading never disturbs the machine — the explorer peeks at memory without triggering any hardware side effect — so it is always safe to browse.
+
+**Setting up the shape**
+
+| Control | What it does |
+|---------|--------------|
+| **Start address** | Address of the first byte of the dump, in hexadecimal (`$` and `0x` are accepted). The spinner arrows move exactly **one bitmap line** |
+| **Bytes** | Bytes per bitplane on each line — 8 pixels per byte, so a 16-pixel-wide sprite is `2`, and a full screen line is `40` |
+| **Planes** | Bitplanes interleaved per line: `1` = 2 colours, `2` = 4, `3` = 8, `4` = 16 |
+| **Zoom** | Device pixels per ST pixel. One ST pixel drawn 1:1 is unreadably small on a modern screen, hence the default of `4` |
+
+A line is **bytes × planes**, which is what lets the address spinner land on the next line whatever the shape: a 16-pixel-wide, 16-colour sprite is 2 bytes across 4 planes, so 8 bytes per line.
+
+**Moving through memory** — with the mouse over the picture:
+
+| Gesture | Step |
+|---------|------|
+| Wheel | One bitmap line |
+| **Shift**+wheel | Eight lines — for covering ground quickly |
+| **Ctrl**+wheel | A **single byte** — sprites rarely start on a line boundary, and this is what rolls one into phase |
+
+**Single strip / Columns** — the switch under the picture. *Single strip* draws one column the width of a line. *Columns* fills the whole pane: when the dump reaches the bottom it carries on at the top of the next column, which is what turns a run of sprites into a **sprite sheet** you can read at a glance.
+
+**Finding something to look at**
+
+- **Screen base** jumps to the address the shifter is displaying from, which is the quickest way to confirm the palette and the shape are right — the picture on screen should appear in the pane.
+- **From memory cursor** jumps to the byte the [Memory tab](#memory-tab) is parked on, so you can hunt in the hex editor and see the result here.
+- The **palette strip** shows the 16 colours currently loaded in the ST, so you can tell a wrong palette from a wrong shape. In monochrome, entries 0 and 1 are forced to black and white.
+- The **status line** under the picture reads out the pixel under the mouse: its x/y in the dump, the address of the **line** it belongs to and the address of the **byte** — point at the top-left corner of a sprite and it gives you the address to type into Start address.
+
+**Export** writes the dump as a **PNG at 1:1** (one file pixel per ST pixel, whatever the zoom), into the screenshots folder by default — ready to cut sprites out of in an image editor.
+
 ## 13. Command-line options
 
 ```
-ASE [options]
+ASE [options] [<file>]
 ```
 
 `ASE --help` (or `-h`) prints the same list, grouped as below, and exits without starting the machine. An **unrecognised option does the same**, naming the offending one first — a typo never becomes a silent misconfiguration.
+
+A **plain file path**, with no option in front of it, is opened by its extension: a disk image
+(`.st`, `.msa`, `.stx`, `.zip`) goes into drive A and a `.snap` is restored as a
+[snapshot](#10-snapshots-save-states). That is what makes a file opened from the file manager — or
+dropped on the executable — start the emulator with it. An extension ASE does not know is reported
+and otherwise ignored, and the machine starts as usual.
 
 Options written `[=true|false]` also work bare, in which case they mean *true* (`--no-effects` = `--no-effects=true`). Those written `=true|false` need the value spelled out: a bare `--maxspeed` changes nothing.
 
@@ -637,6 +864,8 @@ Options written `[=true|false]` also work bare, in which case they mean *true* (
 | Option | Description |
 |--------|-------------|
 | `--floppy=<path>` | Start with a disk image (`.st`/`.msa`/`.stx`/`.zip`) in drive A |
+| `--drive-b[=true\|false]` | Connect the external [drive B:](#drive-b) to the floppy port |
+| `--floppy-b=<path>` | Start with a disk image in [drive B](#drive-b) (connects the drive) |
 | `--acsi=<path>` | Attach an [ACSI hard disk image](#acsi-hard-disk-image) (raw, 512-byte sectors) and enable it |
 | `--gemdos-dir=<path>` | Mount a folder of your PC as a [GEMDOS hard drive](#gemdos-drive-a-folder-of-your-pc) and enable it |
 | `--boot-hd[=true\|false]` | Allow the machine to boot from the ACSI image (default: `true`) |
@@ -652,6 +881,12 @@ Options written `[=true|false]` also work bare, in which case they mean *true* (
 | `--fullscreen[=true\|false]` | Start in [full screen](#full-screen) (**Alt+Enter** toggles it while running) |
 | `--monochrome[=true\|false]` | Emulate a monochrome (SM124-type) monitor: 640×400 high resolution. Also `--mono` |
 | `--no-effects[=true\|false]` | Bypass the [CRT shader](#display) and draw with a plain one — faster on weak GPUs |
+| `--colorize-dither[=true\|false]` | Blend [dithering patterns](#picture) into real colours and rebuild gradients (demanding on the GPU) |
+| `--video-signal=<signal>` | [Video signal](#picture): `rgb` (monitor), `composite` (television) or `rf` (aerial) |
+| `--edge-smoothing=<filter>` | [Edge smoothing](#picture) at 2×: `none`, `eagle` (SuperEagle) or `xbr` (demanding on the GPU) |
+| `--scaling=<mode>` | [Scaling](#picture) to the window: `smooth`, `sharp` or `integer` |
+| `--persistence=N` | [Phosphor persistence](#picture): share of the previous frame blended in, `0`–`50` percent |
+| `--anti-aliasing=<mode>` | [Anti-aliasing](#picture) of lines and polygon edges: `none`, `fxaa` or `smaa`. Also `--aa` |
 | `--mouse-sensitivity=N` | [Mouse movement divisor](#mouse): higher is slower, e.g. `2.5` (default: `2`) |
 
 **MIDI**
@@ -678,6 +913,7 @@ Options written `[=true|false]` also work bare, in which case they mean *true* (
 |--------|-------------|
 | `--debug[=level]` | Console verbosity: `none`, `quiet`, `information`, `full` (bare `--debug` = full) |
 | `--profile[=N]` | Print a [per-frame timing breakdown](#131-measuring-performance---profile) every N frames (default: 50) |
+| `--console[=true\|false]` | **Windows only:** open a console window for the log. Pointless when you launched ASE from a console, which it already writes to |
 | `--help`, `-h` | Show the options summary and exit |
 
 Worth knowing:
@@ -685,6 +921,8 @@ Worth knowing:
 - **Arguments are applied in the order you write them**, and `--altconfig` replaces the *whole* configuration loaded so far. Put it first: anything set before it is lost.
 - Command-line values override the [configuration file](#14-the-configuration-file) **for that session only**. They end up written to disk only if you save settings from one of the emulator's dialogs while it is running.
 - `--snapshot` is a launch-only argument and is never persisted.
+- **On Windows ASE is a windowed program**, so it opens no console window of its own: double-clicking it (or launching it from a shortcut) just starts the emulator. Run from `cmd` or PowerShell it takes its options exactly as before and prints its log into that console — with one wrinkle Windows imposes on any windowed program: the shell does not wait for it, so the prompt comes back immediately and the log appears underneath it. Redirecting still works (`ASE.exe --debug=full > log.txt`), and it is the tidiest way to keep a log for a bug report.
+- **`--console` gets the log back when there is no console**, which is the case when you start ASE by double-clicking it or from a shortcut: ASE then opens a console window of its own for the log. It is a diagnostic switch — put it in a copy of your shortcut when you need to see what the emulator says while it runs. The window has no close button on purpose: closing a console takes down everything attached to it, and that would kill the emulator on the spot. It goes away by itself when ASE exits.
 
 ### 13.1 Measuring performance (`--profile`)
 
@@ -748,9 +986,25 @@ Everything in the Configuration dialog is stored there, plus a few options that 
 | `FullScreen` | `false` | Start in [full screen](#full-screen). Updated whenever you toggle it with **Alt+Enter**, so ASE comes up the way you left it |
 | `MonochromeMonitor` | `false` | Emulate an SM124-type monochrome monitor (640×400 high resolution) instead of a colour one. Same as the *Monitor* cards on the Video tab and `--monochrome`. Changing it reboots the machine |
 | `DisableCrtEffects` | `false` | Bypass the CRT shader (plain blit). Same as the *Disable all effects* switch and `--no-effects` |
+| `ColorizeDithering` | `false` | Turn dithering patterns into real intermediate colours and rebuild dithered gradients as smooth ones. Demanding on the GPU — not for single-board computers. Same as the *Colorize dithering* switch and `--colorize-dither` |
+| `EdgeSmoothing` | `None` | 2× edge smoothing of diagonals and curves: `None`, `SuperEagle` or `XBR`. Demanding on the GPU — not for single-board computers. Same as the *Edge smoothing* dropdown and `--edge-smoothing` |
+| `VideoSignal` | `RGB` | What the ST is plugged into: `RGB` (monitor), `Composite` (television) or `RF` (aerial). Same as the *Video signal* dropdown and `--video-signal` |
+| `Scaling` | `Smooth` | Scaling to the window: `Smooth` (bilinear), `Sharp` (crisp pixels at any scale) or `Integer` (sharp, whole pixels per line). Same as the *Scaling* dropdown and `--scaling` |
+| `Persistence` | `0` | Phosphor persistence: the previous frame's share of each frame, `0`–`50` percent. Same as the *Persistence* slider and `--persistence` |
+| `MaskType` | `Shadow` | Geometry of the CRT phosphor mask: `Aperture`, `Slot` or `Shadow`. Same as the *Mask type* dropdown on the Video tab |
+| `AntiAliasing` | `None` | Anti-aliasing of lines and polygon edges, for 3D games: `None`, `FXAA` or `SMAA`. Same as the *Anti-aliasing* dropdown and `--anti-aliasing` |
+| `FxaaSubpix` | `0.5` | FXAA only, `0`–`1`: strength of its sub-pixel low-pass, the part that softens everything with local contrast and not just edges. `0` keeps only the edge reconstruction (text and dithering stay crisp, some stair-steps survive), `0.75` is the original's default, `1` is softest. Not in the Configuration window |
+| `CompositeArtefacts` | `0.25` | Composite signal only, `0`–`1`: how much of the crosstalk between brightness and colour the television lets through — the rainbow shimmer on dithering, the dots crawling frame to frame, the coloured fringes on white text. **The knob to turn down when the effect is too strong**: it leaves the sharpness and the colour bleed alone, and at `0` the picture keeps a television's bandwidth and none of its mistakes. Not in the Configuration window |
+| `CompositeChromaRadius` | `4` | Composite signal only, `2`–`8`: half-width, in emulated half-pixels, of the window the colour is decoded under. Wider smears the colour further sideways; narrower keeps colour edges tighter. Not in the Configuration window |
+| `CompositeLumaSoftness` | `0.15` | Composite signal only, `0`–`1`: how soft the picture is. `0` is as sharp as the cable gets — a low-resolution pixel arrives untouched — and `1` is the brightness of a poor tuner. See the worked examples under [Picture](#picture). Not in the Configuration window |
+| `RfArtefacts` | `0.7` | RF signal only: same as `CompositeArtefacts`, for the aerial, and higher because that is most of what makes RF look worse than a composite lead. Not in the Configuration window |
+| `RfChromaRadius` | `8` | RF signal only: same as `CompositeChromaRadius`, for the aerial. Not in the Configuration window |
+| `RfLumaSoftness` | `0.5` | RF signal only: same scale as `CompositeLumaSoftness`, higher because the modulator and the tuner lose bandwidth. Push it towards `0.7` if RF does not feel like an old television to you. Not in the Configuration window |
+| `SmaaThreshold` | `0.1` | SMAA only, `0.01`–`0.5`: the contrast (largest channel difference, on a 0–1 scale) two neighbouring pixels need before SMAA treats the boundary as an edge. Lower catches subtler edges, such as the tones *Colorize dithering* produces; higher leaves low-contrast detail alone. `0.1` is the reference's *high* preset, `0.05` its *ultra*. Not in the Configuration window |
 | `CycleExactBus` | `true` | Cycle-exact memory wait states. Needed by demos and games with cycle-counted raster code (e.g. Spectrum 512 pictures); costs a little performance |
 | `CpuSyncSliceCycles` | `4` | CPU/peripheral interleave granularity in cycles. `4` = maximum compatibility, higher = faster but coarser timers (`16` ≈ 15% less CPU time, `64` ≈ 30%). The first thing to try on a slow host |
 | `SampleRate` | `44100` | Audio output sample rate |
+| `DriveBEnabled` / `FloppyBImagePath` | `false` / `""` | The external [drive B:](#drive-b) and the disk in it. Same as **File ▸ Connect drive B:**, `--drive-b` and `--floppy-b` |
 | `AcsiImageEnabled` / `AcsiImagePath` | `false` / `""` | [ACSI hard disk image](#acsi-hard-disk-image) attached at power-on. Same as the Hard disk tab and `--acsi` |
 | `GemdosDriveEnabled` / `GemdosDrivePath` | `false` / `""` | Host folder mounted as a [GEMDOS drive](#gemdos-drive-a-folder-of-your-pc). Same as the Hard disk tab and `--gemdos-dir` |
 | `BootFromHardDisk` | `true` | Whether the machine may boot from the ACSI image. Same as the checkbox on the Hard disk tab and `--boot-hd` |
@@ -795,7 +1049,7 @@ Both are put back when the window opens. A remembered position that would no lon
 
 **Multi-disk game asks for disk 2** — if the disks came in one ZIP, use **File ▸ Change disk from ZIP**; otherwise insert the second image and answer **No** to the reboot question.
 
-**The screen has been black for a while — is it still loading?** — watch the status bar: while the floppy is being read, the drive LED is lit and the activity indicator next to it (`A: T12 S05`) keeps changing track/sector. If it stops changing and the LED goes off, the program is no longer reading the disk.
+**The screen has been black for a while — is it still loading?** — watch the status bar: while the floppy is being read, the drive LED is lit and the activity indicator next to it (`A: T12 S05`) keeps changing track/sector. If the LED goes off and the indicator falls back to the disk's file name, the program is no longer reading the disk.
 
 **On macOS: “ASE is damaged and can’t be opened”, or “Apple could not verify…”** — the app has no Apple developer signature, so macOS quarantines it on download. Authorize it once as described in [Installing on macOS](#installing-on-macos), or remove the quarantine attribute with `xattr -dr com.apple.quarantine /Applications/ASE.app`.
 
