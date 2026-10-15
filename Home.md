@@ -33,9 +33,11 @@
     - [Scraping (downloading metadata \& artwork)](#scraping-downloading-metadata--artwork)
     - [Recognised menu-disk names](#recognised-menu-disk-names)
     - [Browsing and launching](#browsing-and-launching)
+    - [Hard-disk games (PPutnik)](#hard-disk-games-pputnik)
   - [8. Keyboard, mouse and joysticks](#8-keyboard-mouse-and-joysticks)
     - [Input capture](#input-capture)
     - [Keyboard](#keyboard)
+    - [Joystick ports](#joystick-ports)
     - [Mouse](#mouse)
     - [Joystick on the numeric keypad](#joystick-on-the-numeric-keypad)
     - [Gamepads](#gamepads)
@@ -45,7 +47,7 @@
     - [Display](#display)
       - [Monochrome monitor](#monochrome-monitor)
     - [Picture](#picture)
-    - [Joystick](#joystick)
+    - [Input](#input)
     - [Directories](#directories)
     - [MIDI](#midi)
     - [MIDI and the Roland MT-32](#midi-and-the-roland-mt-32)
@@ -90,14 +92,22 @@ A small portion of the copy-protection tricks used by certain games are still no
 
 ### TOS ROM image
 
-ASE needs a TOS ROM image, which is **not included** (TOS is copyrighted by Atari). Configure its path the first time you run the emulator (see [Quick start](#3-quick-start)).
+The ST's operating system, **TOS**, lives in a ROM chip, and the emulator needs an image of that ROM to start.
+
+**Out of the box, ASE runs EmuTOS.** ASE comes with [EmuTOS](https://emutos.sourceforge.io), the free and open-source replacement for TOS (the file `emutos.rom`, next to the executable). The first time ASE starts — when there is no [configuration file](#14-the-configuration-file) yet — it sets the machine up as an **Atari STE with 2 MB of RAM** running EmuTOS, so you can drop a disk on the window and play without hunting for a ROM first. If you already had ASE configured, your settings are kept: these defaults only fill in a configuration that does not exist yet.
+
+**For the best compatibility, use an original TOS.** EmuTOS is a reimplementation written from scratch, not Atari's code. It runs most well-behaved software, but many games and demos of the time call the ROM directly, use undocumented TOS routines and variables, or count on the exact memory layout of a real TOS, and those can misbehave or crash under EmuTOS. If something does not work, try it with an original TOS before anything else. The original TOS is copyrighted by Atari and is **not included**: dump the ROM of your own ST and select it in **Emulation ▸ Configuration ▸ [Setup](#setup)**, together with the model that matches it.
 
 | Model selected | Compatible TOS | ROM size |
 |----------------|---------------|----------|
 | Atari STF/FM, STF/FM + Blitter | TOS **1.00 – 1.04** | 192 KB |
 | Atari STE | TOS **1.06 – 2.06** | 256 KB |
 
-**EmuTOS** as others custom ROMs should work, but I have not tested it, and I cannot guarantee proper support for any version of **EmuTOS**, as the emulator focuses on compatibility with original software.
+The EmuTOS that comes with ASE is a 256 KB image, so, like any 256 KB ROM, it is accepted only with the **Atari STE** model. EmuTOS is also published as 192 KB images, which is the size the STF/FM and Mega ST models take.
+
+The bundled image is EmuTOS 1.4 in English. EmuTOS is free software under the GNU GPL: `emutos.txt`, next to it, says where to get its source code, and `emutos-license.txt` holds the licence. To run it in another language, download the 256 KB EmuTOS images from its website and select the one you want as the **TOS image** in [Setup](#setup).
+
+A few things ASE does with TOS depend on the version: [hard-disk games](#hard-disk-games-pputnik) start on their own only with an original TOS 1.04 or later, since EmuTOS has no way of being told to launch a program from the desktop.
 
 ### Installing on Windows
 
@@ -120,7 +130,18 @@ Unzip the release package anywhere and run `ASE.exe`. Nothing else is needed.
 
    On Arch and derivatives the `sdl2` package no longer exists: `sdl2-compat` provides the same library by reimplementing SDL2 on top of SDL3. ASE runs on it, but if you hit an input or startup problem that a genuine SDL2 does not have, you can install `sdl2` from the AUR, or simply copy a real `libSDL2-2.0.so.0` next to the `ASE` executable and rename it `libSDL2.so` — that copy takes precedence.
 
-3. Run it:
+3. **Install the X11 session libraries** if they are not already there. The user interface opens a session-management connection to the X server before it shows any window, so without `libICE.so.6` and `libSM.so.6` it cannot start at all — ASE checks for them at startup and tells you what to install instead of crashing:
+
+   | Distribution | Command |
+   |---|---|
+   | Debian, Ubuntu, Raspberry Pi OS, Mint | `sudo apt install libice6 libsm6` |
+   | Fedora, RHEL | `sudo dnf install libICE libSM` |
+   | Arch, Manjaro | `sudo pacman -S libice libsm` |
+   | openSUSE | `sudo zypper install libICE6 libSM6` |
+
+   Most desktop systems already carry them, dragged in by other X11 applications; a minimal or trimmed-down install may not.
+
+4. Run it:
 
    ```bash
    ./ASE
@@ -197,9 +218,9 @@ chmod +x ASE
 
 ## 3. Quick start
 
-1. You must have a dump of your own original TOS ROM from an Atari ST in order to run ASE.
-2. Open **Emulation ▸ Configuration**, pick your **Atari model**, **memory** size and select your **TOS image** file, then close the dialog.
-3. You can load a disk image in the same way you would insert a disk into your ST with **File ▸ Open disk image** (or just **drag & drop** an `.st`, `.msa`, `.stx` or `.zip` file onto the window).
+1. Start ASE. The first time, it comes up as an **Atari STE with 2 MB** running the bundled **EmuTOS** — nothing to configure.
+2. **Recommended:** if you have a dump of the TOS ROM of your own Atari ST, open **Emulation ▸ Configuration**, pick the **Atari model** it belongs to, the **memory** size and your **TOS image** file, then close the dialog. An original TOS runs far more games and demos than EmuTOS (see [TOS ROM image](#tos-rom-image)).
+3. Load a disk image the same way you would insert a disk into your ST, with **File ▸ Open disk image** (or just **drag & drop** an `.st`, `.msa`, `.stx` or `.zip` file onto the window).
 4. Click inside the emulator screen and press **F12** (or click the **middle mouse button**) to capture the keyboard and mouse. Press it again to release them and get the menu back.
 
 That's it! you are on an Atari ST.
@@ -283,7 +304,7 @@ ASE can give the emulated machine a hard disk in two different ways, on the **Ha
 
 This is a full emulation of the Atari's hard disk interface: the disk is a **raw image** (a plain dump of its sectors, so the file size is always a multiple of 512 bytes), attached to the ACSI bus as unit 0, and the ST reaches it through the same DMA chip the floppy drive uses.
 
-Because the hardware is what is being emulated, the **hard disk driver has to be on the image**, exactly as on a real machine — AHDI, ICD, HDDRIVER, or whatever the image was prepared with. That is precisely what makes this mode the one to use for hard-disk adaptations of games (the ones by **PPutnik**, for example) which expect a complete driver to be present before they will start.
+Because the hardware is what is being emulated, the **hard disk driver has to be on the image**, exactly as on a real machine — AHDI, ICD, HDDRIVER, or whatever the image was prepared with. That is precisely what makes this mode the one to use for hard-disk adaptations of games (the ones by **PPutnik**, for example) which expect a complete driver to be present before they will start — and for PPutnik's, the [game library](#hard-disk-games-pputnik) does the whole job for you.
 
 Tick **Enable ACSI image**, point it at the file, press *OK* and let ASE reboot. During boot TOS reads the image's boot sector, the driver installs itself and the partitions appear as drives on the GEM desktop.
 
@@ -319,7 +340,7 @@ Open the browser with **File ▸ Library…**; set everything up with **File ▸
 
 **File ▸ Configure Library…** opens the library settings:
 
-- **Library folder** — the folder that holds your disk images (`.st`, `.msa`, `.stx`, `.zip`). ASE also stores the catalogue (`Library.json`) and the downloaded artwork (a `Media` sub-folder) here. Can also be set with `--library-dir`.
+- **Library folder** — the folder that holds your disk images (`.st`, `.msa`, `.stx`, `.zip`) and [PPutnik's hard-disk games](#hard-disk-games-pputnik), zipped or as folders. ASE also stores the catalogue (`Library.json`) and the downloaded artwork (a `Media` sub-folder) here. Can also be set with `--library-dir`.
 - **ScreenScraper user / password** — your own free account at [screenscraper.fr](https://www.screenscraper.fr). Scraping needs one: the site meters how much each account may download per day. The password is stored *obfuscated* in the configuration file rather than in plain text, this is light protection, not real security, so don't reuse a sensitive password.
 - **Download media** — when on, the scraper also downloads box art, a title screen, a screenshot and a preview video for each game. Turn it off to fetch just the text metadata.
 - **VLC path** *(Windows only)* — the preview videos play through **VLC**. ASE does **not** bundle VLC (it is large); it reuses the copy already installed on your PC. Leave this empty to auto-detect a standard `C:\Program Files\VideoLAN\VLC` install, or point it at a custom location. Without VLC everything else still works — the screenshot is shown in place of the video. On macOS, ASE looks for `VLC.app` in *Applications* automatically; on Linux it uses the system's libVLC, so installing your distribution's `vlc` package is enough. That is why this field only appears on Windows.
@@ -331,6 +352,7 @@ In the library configuration window click **Download Metadata & Artwork**. ASE s
 Worth knowing:
 
 - **It is incremental.** Games already in the catalogue are skipped, so you can drop in a few new disks and re-scan without starting over. If ScreenScraper's daily quota runs out (or you cancel), whatever was downloaded so far is kept — just run it again later.
+- **Hard-disk games are recognised** by their name and looked up by their title — see [Hard-disk games](#hard-disk-games-pputnik).
 - **Menu / compilation disks are expanded.** Disks from cracking groups (Automation, D-Bug, Pompey Pirates…) that bundle many games behind a menu are recognised by their name (e.g. `AU061`) and split into their individual titles in the catalogue, each with its own artwork.
 - Progress and any problems are written to a `Scraper YYYYMMDD.log` file in the library folder.
 
@@ -377,8 +399,38 @@ A few things worth knowing:
 - **Search** — type in the box at the top to filter by title.
 - **Move around** — hover with the mouse, or use the arrow keys to highlight a game.
 - **Details** — hover a game and click *Details…* (or press **Space**) for a card with the description, a screenshot and a looping gameplay video.
-- **Play** — **click** a game (or press **Enter** on the highlighted one, or use *Play* in the details card / right-click ▸ *Play*). The library closes, the disk is inserted and ASE offers to **reboot** — exactly as if you had used *Open disk image*.
+- **Play** — **click** a game (or press **Enter** on the highlighted one, or use *Play* in the details card / right-click ▸ *Play*). The library closes, the disk is inserted and ASE offers to **reboot** — exactly as if you had used *Open disk image*. A [hard-disk game](#hard-disk-games-pputnik) reboots straight away instead.
 - **Its MT-32 instruments come with it.** If you have saved a [game profile](#saving-a-mapping-as-a-game-profile) for the title, the YM2149 voices are re-mapped to the module the moment it is inserted, before the reboot — so a game you have already tuned always sounds the way you left it.
+
+### Hard-disk games (PPutnik)
+
+**PPutnik** adapted hundreds of floppy games to run from a hard disk: they load faster, never ask for another disk, and leave the copy protection behind. He publishes his work on his site, [atari.8bitchip.info](http://atari.8bitchip.info). ASE recognises these adaptations in the library and boots each one on a hard disk of its own, with nothing to prepare: no image to create, no driver to install, no hard disk settings to touch.
+
+**Adding them, step by step**
+
+1. **Set up the library** if you have not yet: a library folder and your ScreenScraper account, in **File ▸ Configure Library…** (see [Setting it up](#setting-it-up)).
+2. **Copy each adaptation into the library folder.** An adaptation is a set of files started by a launcher program, `START.TOS` or `RUNME.TOS`. It can go in as a **`.zip`** — there is no need to unpack it — or as an **unpacked folder**. Put it **directly in the library folder**, next to your disk images: the scan does not look inside sub-folders, so a `Hard disk games` folder of its own would hide all of them.
+3. **Keep PPutnik's short name** for each zip or folder: `sundog.zip`, `barb2psy.zip`, or a folder called `sundog`. That name is how ASE knows the game. The list of every adaptation ships with ASE, in the file `PPAdaptedGames.json` next to the executable, and a zip or folder counts as a hard-disk game when **its name is in that list** (upper or lower case alike, without the `.zip`) **and it holds `START.TOS` or `RUNME.TOS`**. The launcher may sit inside a sub-folder of the zip; the folder that holds it becomes the root of the game's drive C:.
+4. **Scan.** In **File ▸ Configure Library…** click **Download Metadata & Artwork**, exactly as for floppies. The scan is incremental, so later on adding more games is just copying them in and scanning again.
+5. **Play.** Open **File ▸ Library…** and click the game.
+
+**If you renamed a zip or a folder**, give it its short name back. Open `PPAdaptedGames.json` with any text editor, search for the game's title and use the `Path` written next to it. For example, `{ "Path": "barb2psy", "Name": "Barbarian II Psyg." }` means the zip must be called `barb2psy.zip`, or the folder `barb2psy`. The file is plain text and you may add a line of your own for an adaptation that is missing from it — keep a copy, since a new version of ASE replaces the file.
+
+**How they are scraped**
+
+- The scraper looks each one up on ScreenScraper by the **title** the list gives it (`Name`), not by its short name, which ScreenScraper does not know.
+- In the library their cover carries a **red hard-disk badge** in its top-right corner, which is how you tell one from the floppy version of the same game. Both can be in the library at once.
+- A game ScreenScraper does not know still goes into the library, under the list's title and without artwork; you can play it all the same, and the next scan asks for it again. The scraper's log (`Scraper YYYYMMDD.log`, in the library folder) records it as *Added as '…', without metadata*.
+- A few adaptations hold two games; each gets its own entry in the library, both starting from the same zip.
+- A zip that an older version of ASE catalogued as a floppy is turned into a hard-disk game by the next scan.
+
+**Playing**
+
+- **What happens when you click Play.** ASE builds a **temporary hard disk** for the game — a 4 MB image (bigger only if the game needs it) with the ASE hard disk driver and the game's files at the root of drive C:, marked as the drive to boot from — and reboots the ST from it at once. With a TOS that supports it, the desktop starts the game by itself.
+- **The game boots from its own disk.** While it runs, its disk takes the place of your ACSI image and drive A: is emptied, since a floppy there would boot first; the [GEMDOS drive](#gemdos-drive-a-folder-of-your-pc), if you use one, stays where it is, on the next letter. Your *Hard disk* settings are not touched: *Reset* restarts the game, and putting a disk in drive A: or changing the *Hard disk* tab ends it, so the next reboot is your usual machine again.
+- **The automatic start needs an original TOS 1.04 or later.** That is where both the hard disk driver and the desktop's automatic start begin; an older TOS is refused with a message saying so. **With EmuTOS — the TOS ASE uses out of the box — the game is installed and the machine boots from it, but the desktop cannot be told to start it**: ASE tells you so when you press *Play*, and you start it yourself by opening drive C: and double-clicking `START.TOS` (or `RUNME.TOS`). Select an original TOS in the [configuration](#setup) to have every game start on its own.
+- **Memory.** Some adaptations want more memory than a 520 ST has. The default 2 MB is enough; if you have lowered it and a game does not start, give the machine 1 MB or more.
+- **Keep your progress with [snapshots](#10-snapshots-save-states)**, not with the game's own save. Many adaptations offer one (PPutnik's *Save gamestate*, on the keypad's `/`), but it writes to the temporary disk, which is thrown away when the game's session ends or ASE closes. An ASE snapshot (**F11**) carries the game's disk inside it as it was at that instant: restore it any day later and the game is back where you left it, with its disk, without going through the library.
 
 ## 8. Keyboard, mouse and joysticks
 
@@ -405,15 +457,56 @@ Keys map to their Atari ST equivalents (letters follow the physical position, so
 | Right Ctrl | Control |
 | AltGr | Alternate |
 
+### Joystick ports
+
+The ST has two ports for controllers, under the front edge of the keyboard: **port 0**, where the mouse normally goes, and **port 1**, the joystick port. In ASE you choose what is plugged into each, as if you were swapping the plugs on the real machine.
+
+They are set in **Emulation ▸ Configuration ▸ Input**, in the **Atari ports** card at the top of the tab: two dropdowns side by side, one per port, each marked with an icon instead of a name.
+
+| Icon | Port | Takes |
+|------|------|-------|
+| 🖱️ mouse + 🕹️ joystick, on the left | **Port 0**, the mouse port | A mouse or a joystick |
+| 🕹️ joystick, on the right | **Port 1**, the joystick port | A joystick. *Mouse* is greyed out in its list (hover it to see why) |
+
+Each dropdown offers the same devices:
+
+| Device | What drives it |
+|--------|----------------|
+| **Disconnected** | Nothing: the port reads as empty |
+| **Mouse** | The host mouse. Port 0 only — the ST reads a mouse nowhere else |
+| **Keys and Gamepad** | A joystick steered by the [keyboard joystick](#joystick-on-the-numeric-keypad) and the [gamepad](#gamepads) together |
+| **Keys only** | A joystick steered by the keyboard joystick |
+| **Gamepad only** | A joystick steered by the gamepad |
+
+The default — the mouse in port 0, a joystick driven by keys and gamepad in port 1 — is the machine almost every game expects. The change applies as soon as you press *OK*, without a reset, like plugging a controller into a running ST, so you can rearrange the ports in the middle of a game.
+
+Some setups worth knowing:
+
+| You want to… | Port 0 (🖱️🕹️) | Port 1 (🕹️) |
+|--------------|---------------|-------------|
+| Play nearly any game, or use the GEM desktop | **Mouse** | **Keys and Gamepad** |
+| Play a two-player game, one on the keyboard and one on the gamepad | **Keys only** | **Gamepad only** (or the other way round) |
+| Play a two-player game with two gamepads | — | — *(not possible yet: ASE uses the first gamepad it finds and ignores the rest)* |
+| Keep the keypad free for a game that uses it as keys | **Mouse** | **Gamepad only** |
+| Stop a stray mouse movement from disturbing a joystick-only game | **Disconnected** | **Keys and Gamepad** |
+
+What follows from the hardware:
+
+- A joystick in port 0 is read as a joystick only once the program switches the keyboard processor to joystick mode. Until then the ST scans that port as a mouse, and the joystick's fire button acts as the **left** mouse button — just as the fire button of the joystick in port 1 is the **right** one while the mouse is being read: on the ST each pair is the same wire.
+- When no port takes the keys, the keyboard joystick's keys go back to being ordinary keys (the numeric keypad, by default). With the mouse unplugged, the host mouse does nothing on the ST.
+- Gamepad buttons mapped to Atari keys (Space, Y, N, T) work whatever the ports hold: they are keyboard keys, not joystick.
+
+On the command line, `--port0=<device>` and `--port1=<device>` with `mouse`, `joystick` (keys and gamepad), `keys`, `gamepad` or `none`; `Port0Device` and `Port1Device` in the configuration file.
+
 ### Mouse
 
-Move the host mouse while input is captured (**F12** or **middle mouse button**). Left/right buttons map to the ST mouse buttons.
+Move the host mouse while input is captured (**F12** or **middle mouse button**). Left/right buttons map to the ST mouse buttons. It needs the mouse in [port 0](#joystick-ports), where it is by default.
 
-**Pointer speed** — how far the ST pointer travels for the same movement of your mouse, on the *Joystick* tab of the Configuration dialog. It is shown as a multiplier of the default: `×1.0` is what ASE ships with, values above it make the pointer faster and values below it slower. On the command line the same setting is a *divisor* instead (`--mouse-sensitivity=N`, and `MouseSensitivity` in the configuration file), so there a **higher** number means a **slower** pointer: `2` is the default `×1.0`, `1` is `×2.0` and `4` is `×0.5`.
+**Pointer speed** — how far the ST pointer travels for the same movement of your mouse, on the *Input* tab of the Configuration dialog. It is shown as a multiplier of the default: `×1.0` is what ASE ships with, values above it make the pointer faster and values below it slower. On the command line the same setting is a *divisor* instead (`--mouse-sensitivity=N`, and `MouseSensitivity` in the configuration file), so there a **higher** number means a **slower** pointer: `2` is the default `×1.0`, `1` is `×2.0` and `4` is `×0.5`.
 
 ### Joystick on the numeric keypad
 
-Joystick 1 is emulated with the numeric keypad by default:
+The keyboard joystick drives whichever [port](#joystick-ports) is set to *Keys and Gamepad* or *Keys only* (port 1 by default), with the numeric keypad by default:
 
 ```
         8 (up)
@@ -424,7 +517,7 @@ The keys can be changed in the configuration file (`KeyJoy1Up`, `KeyJoy1Down`, `
 
 ### Gamepads
 
-Any SDL-compatible game controller is detected automatically, including hot-plugging. The **D-pad and left stick** steer the joystick; the buttons (A, B, X, Y, LB, RB, LS, RS) can each be mapped in **Emulation ▸ Configuration ▸ Joystick** to one of:
+Any SDL-compatible game controller is detected automatically, including hot-plugging. ASE uses **one** gamepad — the first it finds — and ignores any others. The **D-pad and left stick** steer the joystick of the [port](#joystick-ports) that takes the gamepad (port 1 by default); the buttons (A, B, X, Y, LB, RB, LS, RS) can each be mapped in **Emulation ▸ Configuration ▸ Input** to one of:
 
 - **Fire** — joystick fire button
 - **Space**, **Y**, **N**, **T** — those Atari keys (handy for *"press space"*, *yes/no* prompts or *"trainer"* without touching the keyboard)
@@ -436,9 +529,9 @@ Any SDL-compatible game controller is detected automatically, including hot-plug
 
 ### Setup
 
-- **Atari model** — STF/FM, STF/FM + Blitter, STE. Changing the model changes the available hardware (blitter, DMA sound, 4096-colour palette, MMU behaviour) and the TOS the machine needs.
-- **Memory** — 512 KB, 1 MB, 2 MB or 4 MB.
-- **TOS image** — path to the ROM file. ASE validates that the TOS version matches the selected model.
+- **Atari model** — STF/FM, STF/FM + Blitter, STE (the default). Changing the model changes the available hardware (blitter, DMA sound, 4096-colour palette, MMU behaviour) and the TOS the machine needs.
+- **Memory** — 512 KB, 1 MB, 2 MB (the default) or 4 MB.
+- **TOS image** — path to the ROM file; the default is the bundled EmuTOS, `emutos.rom`. ASE validates that the TOS version matches the selected model. For the best compatibility pick an original TOS dumped from your own machine (see [TOS ROM image](#tos-rom-image)).
 
 Changing any of these requires a machine reset; ASE asks for confirmation.
 
@@ -641,9 +734,9 @@ behind whatever moves. `--persistence=N`, `Persistence`.
 
 Screenshots are taken before any of this: they are what the ST really drew.
 
-### Joystick
+### Input
 
-Mouse pointer speed, the keyboard-joystick summary and the gamepad button mapping described above.
+What is plugged into the two [joystick ports](#joystick-ports), mouse pointer speed, the keyboard-joystick summary and the gamepad button mapping described above. The ports apply as soon as you press *OK*, with no reset.
 
 ### Directories
 
@@ -745,6 +838,7 @@ A snapshot is a **complete photograph of the running machine**: CPU registers, R
 
 - Snapshots include the TOS ROM, so they restore correctly even on a machine configured with a different TOS.
 - The floppy **image contents are not stored** — only their paths. Keep the disk files around (and unchanged) for a faithful restore.
+- A [hard-disk game from the library](#hard-disk-games-pputnik) is the exception: its disk only exists while the game runs, so the snapshot stores the whole disk (compressed, a few hundred KB) and restoring brings it back with the game. Your own ACSI image, like the floppies, is not stored.
 - Because floppy writes are memory-only, a snapshot is the reliable way to preserve game saves between sessions.
 - Avoid saving in the middle of a floppy load of a copy-protected (STX) game; the in-flight transfer is completed instantly at save time, which a timing-sensitive protection could notice.
 
@@ -888,6 +982,8 @@ Options written `[=true|false]` also work bare, in which case they mean *true* (
 | `--persistence=N` | [Phosphor persistence](#picture): share of the previous frame blended in, `0`–`50` percent |
 | `--anti-aliasing=<mode>` | [Anti-aliasing](#picture) of lines and polygon edges: `none`, `fxaa` or `smaa`. Also `--aa` |
 | `--mouse-sensitivity=N` | [Mouse movement divisor](#mouse): higher is slower, e.g. `2.5` (default: `2`) |
+| `--port0=<device>` | What is plugged into [port 0](#joystick-ports): `mouse`, `joystick` (keys and gamepad), `keys`, `gamepad` or `none` (default: `mouse`) |
+| `--port1=<device>` | What is plugged into [port 1](#joystick-ports): `joystick` (keys and gamepad), `keys`, `gamepad` or `none` (default: `joystick`) |
 
 **MIDI**
 
@@ -1009,6 +1105,7 @@ Everything in the Configuration dialog is stored there, plus a few options that 
 | `GemdosDriveEnabled` / `GemdosDrivePath` | `false` / `""` | Host folder mounted as a [GEMDOS drive](#gemdos-drive-a-folder-of-your-pc). Same as the Hard disk tab and `--gemdos-dir` |
 | `BootFromHardDisk` | `true` | Whether the machine may boot from the ACSI image. Same as the checkbox on the Hard disk tab and `--boot-hd` |
 | `Mt32Volume` | `200` | Level of the built-in MT-32 in the mix, in percent. Same as the *Volume* slider on the MIDI tab, the knob in the [MT-32 toolbox](#the-mt-32-toolbox) and `--mt32-volume` |
+| `Port0Device` / `Port1Device` | `Mouse` / `KeysAndGamepad` | What is plugged into the [joystick ports](#joystick-ports): `Disconnected`, `Mouse` (port 0 only), `KeysAndGamepad`, `KeysOnly` or `GamepadOnly`. Same as **Configuration ▸ Input ▸ Atari ports**, `--port0` and `--port1` |
 | `KeyJoy1Up/Down/Left/Right/Fire` | numpad 8/5/4/6/0 | SDL scancodes for the keyboard joystick |
 | `DebugMode` | `none` | Console verbosity (same values as `--debug`) |
 
@@ -1029,13 +1126,17 @@ Both are put back when the window opens. A remembered position that would no lon
 
 ## 15. Troubleshooting
 
-**"TOS file … not found" and the emulator exits** — the configured TOS path is wrong. Fix it in **Emulation ▸ Configuration** or pass `--tos=<path>`.
+**"TOS file … not found" and the emulator exits** — the configured TOS path is wrong. Fix it in **Emulation ▸ Configuration** or pass `--tos=<path>`. If the missing file is the bundled `emutos.rom`, check that it is still next to the ASE executable.
+
+**A game or demo crashes, freezes or shows garbage with the default setup** — the default TOS is EmuTOS, which does not run everything the original TOS runs. Before anything else, try the same program with an original TOS dumped from your own ST (see [TOS ROM image](#tos-rom-image)), on the model that TOS belongs to.
+
+**A hard-disk game boots to the desktop instead of starting** — that is what happens with EmuTOS or with a TOS older than 1.04: open drive C: and double-click `START.TOS` (or `RUNME.TOS`), or select an original TOS 1.04 or later so the game starts on its own (see [Hard-disk games](#hard-disk-games-pputnik)).
 
 **Black screen / machine doesn't boot after changing model** — the TOS version must match the model: 1.00–1.04 for STF/Mega, 1.06–2.06 for STE. ASE validates this when you select the file, but a stale path in the config can slip through.
 
 **Keys or mouse "don't work"** — you probably haven't captured input: press **F12**. Conversely, if your menu disappeared, press **F12** to release capture.
 
-**The game doesn't see the joystick** — many games read the joystick only after switching the IKBD to joystick mode. Use the numeric keypad (or a gamepad) and make sure input is captured. Remember that in mouse mode the fire button doubles as the right mouse button — that is how the real hardware behaves.
+**The game doesn't see the joystick** — many games read the joystick only after switching the IKBD to joystick mode. Use the numeric keypad (or a gamepad) and make sure input is captured, and that **Configuration ▸ Input ▸ Atari ports** has a joystick in the port the game reads — port 1, the dropdown with the single joystick icon, for nearly every game. Remember that in mouse mode the fire button doubles as the right mouse button — that is how the real hardware behaves.
 
 **A game/demo shows glitched rasters or drifting colour bars** — make sure `CycleExactBus` is on (it is by default) and `CpuSyncSliceCycles` is `4`.
 
@@ -1049,11 +1150,15 @@ Both are put back when the window opens. A remembered position that would no lon
 
 **Multi-disk game asks for disk 2** — if the disks came in one ZIP, use **File ▸ Change disk from ZIP**; otherwise insert the second image and answer **No** to the reboot question.
 
+**A PPutnik game is not recognised as a hard-disk game, or is not found at all** — the zip or folder must sit directly in the library folder (not in a sub-folder of it), keep PPutnik's short name for it (the `Path` in `PPAdaptedGames.json`, e.g. `sundog.zip`), and hold `START.TOS` or `RUNME.TOS`; move or rename it and scan again (see [Hard-disk games](#hard-disk-games-pputnik)).
+
 **The screen has been black for a while — is it still loading?** — watch the status bar: while the floppy is being read, the drive LED is lit and the activity indicator next to it (`A: T12 S05`) keeps changing track/sector. If the LED goes off and the indicator falls back to the disk's file name, the program is no longer reading the disk.
 
 **On macOS: “ASE is damaged and can’t be opened”, or “Apple could not verify…”** — the app has no Apple developer signature, so macOS quarantines it on download. Authorize it once as described in [Installing on macOS](#installing-on-macos), or remove the quarantine attribute with `xattr -dr com.apple.quarantine /Applications/ASE.app`.
 
 **On Linux ASE exits saying `SDL2` (or `libSDL2.so`) was not found** — SDL2 is not bundled on Linux. Install your distribution's runtime package (`libsdl2-2.0-0`, `SDL2`, `sdl2`…), see [Installing on Linux](#installing-on-linux).
+
+**On Linux ASE exits saying `libICE.so.6` or `libSM.so.6` could not be loaded** — those are the X session-management libraries the user interface connects to before opening its window; they belong to X11, not to ASE, and a trimmed-down system can lack them. Install `libice6` and `libsm6` (or your distribution's equivalent), see [Installing on Linux](#installing-on-linux).
 
 **On Linux nothing responds — no keyboard, no mouse, no gamepad** — ASE needs the X11 video driver (through XWayland inside a Wayland session). The startup line `SDL … — video driver x11` tells you which one was picked; anything other than `x11` there is the cause, and it means no X server was reachable when ASE started.
 
