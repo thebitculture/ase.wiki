@@ -47,6 +47,8 @@ Beyond running disks, ASE can improve the Atari picture, give YM sound-chip musi
 2. Open a floppy image with **File ▸ Open disk image**, or drag an `.st`, `.msa`, `.stx` or `.zip` file onto the window. Choose **Yes** when asked to reboot from it.
 3. Press **F12** or the middle mouse button to send your keyboard and mouse to the Atari. Press it again to get the cursor and menu back.
 
+**Emulation ▸ Reset** restarts the Atari at any time.
+
 If a game does not run with EmuTOS, open **Emulation ▸ Configuration ▸ Machine**, select the right model and a compatible original TOS image. ST and Mega ST use TOS 1.00–1.04 (192 KB); STE uses TOS 1.06–2.06 (256 KB). Original TOS is not included.
 
 ## Install ASE
@@ -54,6 +56,8 @@ If a game does not run with EmuTOS, open **Emulation ▸ Configuration ▸ Machi
 - **Windows:** unzip the release and run `ASE.exe`.
 - **Linux:** unzip the release, install your distribution's SDL2 runtime and run `./ASE`. Minimal systems may also need `libICE` and `libSM`; Wayland desktops need XWayland. Video previews in the game library need VLC, but the rest of ASE works without it.
 - **macOS 11 or later:** open the `.dmg` and drag `ASE.app` to Applications. The app is not Apple signed. If macOS blocks it, open **System Settings ▸ Privacy & Security ▸ Open Anyway** (macOS 15 or later), or Control-click the app and choose **Open** (earlier versions). You may need to repeat this after an update. Library video previews use VLC if installed.
+
+When it starts, ASE asks GitHub whether there is a newer release and tells you if there is. Switch off **Check for updates** in **Help ▸ About ASE** to stop it.
 
 ## Controls and screen
 
@@ -91,7 +95,7 @@ The status bar shows the disk in each drive and lights up while ASE reads it. If
 
 ### Floppy disks
 
-Drive A accepts `.st`, `.msa`, `.stx` and `.zip` images. If a ZIP contains several disks, choose one when opening it and use **File ▸ Change disk from ZIP** later. When swapping disks during a game, answer **No** to the reboot question. You can connect a second drive with **File ▸ Connect drive B**.
+Drive A accepts `.st`, `.msa`, `.stx` and `.zip` images. If a ZIP contains several disks, choose one when opening it and use **File ▸ Change disk from ZIP** later; **Eject disk image / ZIP** empties the drive. When swapping disks during a game, answer **No** to the reboot question. You can connect a second drive with **File ▸ Connect drive B**.
 
 If a game asks you to put its second disk in **drive A:**, swap the image in A: even if the disk is labelled “B”. Connect drive B: when the game expects two drives at once.
 
@@ -124,7 +128,7 @@ Uncheck **Boot from the hard disk** if you want the image available but need to 
 
 ### Game library
 
-The library turns a folder of disk images into a searchable game catalogue. In **File ▸ Configure Library**, choose the folder containing your `.st`, `.msa`, `.stx` and `.zip` files, placed directly in that folder. Enter a free [ScreenScraper](https://www.screenscraper.fr) account and click **Download metadata & artwork**. ASE looks up each game and can download its description, cover, screenshots and preview video. **Download media** controls whether artwork and video are fetched; VLC is optional for playing previews. The password is only obfuscated in ASE's settings, so do not reuse a sensitive password.
+The library turns a folder of disk images into a searchable game catalogue. In **File ▸ Configure Library**, choose the folder containing your `.st`, `.msa`, `.stx` and `.zip` files, placed directly in that folder. Enter a free [ScreenScraper](https://www.screenscraper.fr) account and click **Download metadata & artwork**. ASE looks up each game and can download its description, cover, screenshots and preview video. **Download media** controls whether artwork and video are fetched; VLC is optional for playing previews (on Windows, set its folder under **Game preview videos** if ASE does not find it). The password is only obfuscated in ASE's settings, so do not reuse a sensitive password.
 
 Open **File ▸ Library** to search, inspect a game's details and launch it. Click a cover or select it with the arrow keys and press **Enter**. Press **Space** for details. You can add more disk images later and scan again: already catalogued games are skipped, and progress is kept if you cancel or reach ScreenScraper's daily limit. The library folder holds `Library.json`, downloaded media and a `Scraper YYYYMMDD.log` file for scan problems.
 
@@ -172,7 +176,7 @@ Open **Emulation ▸ Configuration**:
 | Page | What you can change |
 |---|---|
 | **Machine** | Atari model, RAM and TOS image |
-| **Video** | Colour or monochrome monitor, CRT effects |
+| **Video** | Colour or monochrome monitor, CRT effects, borders |
 | **Picture** | Scaling, video signal and picture filters |
 | **Input** | Mouse speed, joystick ports and gamepad buttons |
 | **Storage** | ACSI image and GEMDOS folder |
@@ -183,10 +187,13 @@ Machine, monitor, storage and MIDI mode changes may require a reset; ASE will as
 
 The **Video** page can also switch to an **SM124 monochrome monitor**. This restarts the Atari in its 640×400 high-resolution mode for GEM applications and other software that needs it; most colour games expect the normal colour monitor.
 
+**Show borders**, also on the Video page, shows the border around the 320×200 picture, where many demos draw. Turn it off to see only the picture; screenshots follow the same setting.
+
 ### Improve the picture
 
 The **Picture** page has four ready-made looks. **Atari monitor** keeps the original RGB picture with CRT effects; **Home TV** recreates a softer composite television; **Pixel perfect** shows crisp pixels without effects; **Enhanced** combines ASE's colour and edge improvements. Start with **Enhanced** to see what the extra processing can do, then adjust individual options to suit the game.
 
+- **Video signal** is what the Atari is plugged into: **RGB monitor** (sharpest), **Composite television** (softer, with colour fringes on fine patterns) or **RF (aerial television)** (softer still).
 - **Colorize dithering** turns two-colour patterns into the intermediate colours they suggest. It can also turn stepped, dithered shading into a smooth gradient, while leaving text and outlines alone.
 - **Edge smoothing** redraws curves and diagonals at twice the resolution. Choose **SuperEagle** or **xBR**; xBR usually handles curved shapes better.
 - **Anti-aliasing** smooths remaining jagged edges in lines and polygons, useful in 3D games. **FXAA** is quicker; **SMAA** tends to preserve more detail.
@@ -196,7 +203,7 @@ These options can be combined. Colourizing dithering and edge smoothing work wit
 
 ### Roland MT-32 music and instrument mapping
 
-On the **MIDI** page, choose **Built-in Roland MT-32 emulation** and point **MT32 ROMS** to a folder containing both the control and PCM ROM images. These copyrighted ROMs are not included. Let ASE reset, then select MT-32 music in a game that supports it. You can instead choose **System managed MIDI** to connect the Atari's MIDI ports to devices on your computer.
+On the **MIDI** page, choose **Built-in Roland MT-32 emulation** and point **MT32 ROMS** to a folder containing both the control and PCM ROM images. These copyrighted ROMs are not included. Let ASE reset, then select MT-32 music in a game that supports it. You can instead choose **System managed MIDI** and pick devices on your computer under **MIDI IN** and **MIDI OUT** to connect them to the Atari's MIDI ports.
 
 ASE can also give MT-32 instruments to games that only use the Atari's **YM2149** sound chip:
 
@@ -229,7 +236,7 @@ Choose **Emulation ▸ Record input** to save a `.asrec` replay of your actions,
 
 ## Play online (preview)
 
-ASE offers three ways to play with someone on another computer. Open **Online ▸ Online play** and choose **Host a game** or **Join a game**. The host picks a mode and presses **Start hosting**; each guest asks to join, and the host accepts them with **Let in**. The window shows the connected players and lets you leave or stop hosting.
+ASE offers three ways to play with someone on another computer. Open **Online ▸ Online play** and choose **Host a game** or **Join a game**; **Your name** is what the other players see. The host picks a mode and presses **Start hosting**; each guest asks to join, and the host accepts them with **Let in**. The window shows the connected players and lets you leave or stop hosting.
 
 Choose the mode that matches the game:
 
@@ -241,6 +248,8 @@ Choose the mode that matches the game:
 
 **Over the Internet,** the host chooses **Together, far away**, or **Create link** for either cable mode, then sends the invitation link to the guest. The guest chooses **Over the Internet**, pastes the link and presses **Join**; the host accepts the request. Each link works once and expires after ten minutes, so create a new one for another guest. If the website is unavailable, share the longer manual code shown in the window. If ASE asks for an **answer code**, the guest sends it back to the host, who pastes it into the host window.
 
+The first time a guest joins over the Internet, ASE asks **Open invitation links in ASE?** With a yes, clicking an invitation link opens ASE with it filled in; you still press **Join**. The same question lets you take it out again.
+
 Online play uses the network only while you host or join. Players connect directly and can see each other's IP addresses; game traffic is encrypted. Creating an Internet link contacts public STUN servers, asks your router to open a port when possible and stores a short-lived encrypted invitation on thebitculture.com. Some networks need UDP port **19850** forwarded on the host's router, or a shared VPN. On Windows, allow ASE through the firewall on private networks when asked. An Internet MIDI or serial cable may be slower than a local connection, depending on the game and network.
 
 ## Debugger and bitmap explorer
@@ -251,7 +260,9 @@ Choose **Emulation ▸ Debug** to pause the Atari and open three tabs. Press **C
 
 The **CPU** tab shows the current instruction and the Motorola 68000 registers. **Step (F10)** runs one instruction at a time. Enter a hexadecimal address in the box and press **Go** to inspect code elsewhere; **Back to PC** returns to the instruction about to run. You can edit a register by entering a new value and pressing Enter.
 
-To stop when the Atari reaches a particular instruction, select its line and click **Breakpoint**. Press **Run until breakpoint** to resume. ASE reopens the debugger when execution reaches that address, before running the instruction. Click **Breakpoint** again on that line to remove it, or **Clear breakpoints** to remove all of them. Right-clicking a line also offers breakpoint and run-to-line actions.
+To stop when the Atari reaches a particular instruction, select its line and click **Breakpoint**. Press **Run until breakpoint** to resume. ASE reopens the debugger when execution reaches that address, before running the instruction. Click **Breakpoint** again on that line to remove it, or **Clear breakpoints** to remove all of them. Right-clicking a line also offers **Run to this line** and **Set PC to this line**.
+
+**Save listing** writes the disassembly to a text file that a 68000 assembler can re-assemble: an address range, or the code around the PC, optionally with the registers and a hex dump.
 
 ### Memory
 
